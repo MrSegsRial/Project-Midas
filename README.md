@@ -4,7 +4,7 @@ Offline financial research with historical paper trades. No live orders, brokera
 
 ## Downloads
 
-Get the [complete release, Windows Lite or GPU inputs](https://github.com/MrSegsRial/Project-Midas/releases/tag/v0.3). The complete ZIP includes the raw data and prepared snapshots. GitHub’s automatic source ZIP omits those folders. If you cloned this repository, extract the data and snapshots folders from the complete ZIP into the repository root.
+[Download Windows Lite](https://github.com/MrSegsRial/Project-Midas/raw/refs/heads/main/MIDAS_v0.3_Lite.zip) or [download the full project](https://github.com/MrSegsRial/Project-Midas/archive/refs/heads/main.zip). The full download includes the raw data and prepared snapshots. Run commands inside the extracted Project-Midas-main folder. For GPU setup you can use this same folder in place of MIDAS03 and skip the input ZIP extraction step.
 
 ## On your Windows laptop
 

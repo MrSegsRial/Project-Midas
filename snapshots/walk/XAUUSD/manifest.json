@@ -1,0 +1,605 @@
+{
+  "asset": "XAUUSD",
+  "rows": 710307,
+  "bars": 47269,
+  "eligible": 26677,
+  "features": [
+    "hour_sin",
+    "hour_cos",
+    "session_ny",
+    "session_london",
+    "session_tokyo",
+    "t15_ret",
+    "t15_range",
+    "t15_body",
+    "t15_atr14",
+    "t15_rsi14",
+    "t15_macd",
+    "t15_macd_hist",
+    "t15_ema9",
+    "t15_ema20",
+    "t15_ema50",
+    "t15_ema200",
+    "t15_vol5",
+    "t15_vol20",
+    "t15_vol50",
+    "t15_bb_z",
+    "t15_sma20",
+    "t15_roc10",
+    "t15_stoch_rsi",
+    "t15_adx14",
+    "t15_bb_width",
+    "t15_vol_ratio",
+    "t15_upper_wick",
+    "t15_lower_wick",
+    "t15_support_dist",
+    "t15_resistance_dist",
+    "t15_break_up",
+    "t15_break_down",
+    "t15_false_up",
+    "t15_false_down",
+    "t15_trend",
+    "t15_consolidation",
+    "t15_swing_high",
+    "t15_higher_high",
+    "t15_lower_high",
+    "t15_swing_low",
+    "t15_higher_low",
+    "t15_lower_low",
+    "t60_ret",
+    "t60_range",
+    "t60_body",
+    "t60_atr14",
+    "t60_rsi14",
+    "t60_macd",
+    "t60_macd_hist",
+    "t60_ema9",
+    "t60_ema20",
+    "t60_ema50",
+    "t60_ema200",
+    "t60_vol5",
+    "t60_vol20",
+    "t60_vol50",
+    "t60_bb_z",
+    "t60_sma20",
+    "t60_roc10",
+    "t60_stoch_rsi",
+    "t60_adx14",
+    "t60_bb_width",
+    "t60_vol_ratio",
+    "t60_upper_wick",
+    "t60_lower_wick",
+    "t60_support_dist",
+    "t60_resistance_dist",
+    "t60_break_up",
+    "t60_break_down",
+    "t60_false_up",
+    "t60_false_down",
+    "t60_trend",
+    "t60_consolidation",
+    "t60_swing_high",
+    "t60_higher_high",
+    "t60_lower_high",
+    "t60_swing_low",
+    "t60_higher_low",
+    "t60_lower_low",
+    "t240_ret",
+    "t240_range",
+    "t240_body",
+    "t240_atr14",
+    "t240_rsi14",
+    "t240_macd",
+    "t240_macd_hist",
+    "t240_ema9",
+    "t240_ema20",
+    "t240_ema50",
+    "t240_ema200",
+    "t240_vol5",
+    "t240_vol20",
+    "t240_vol50",
+    "t240_bb_z",
+    "t240_sma20",
+    "t240_roc10",
+    "t240_stoch_rsi",
+    "t240_adx14",
+    "t240_bb_width",
+    "t240_vol_ratio",
+    "t240_upper_wick",
+    "t240_lower_wick",
+    "t240_support_dist",
+    "t240_resistance_dist",
+    "t240_break_up",
+    "t240_break_down",
+    "t240_false_up",
+    "t240_false_down",
+    "t240_trend",
+    "t240_consolidation",
+    "t240_swing_high",
+    "t240_higher_high",
+    "t240_lower_high",
+    "t240_swing_low",
+    "t240_higher_low",
+    "t240_lower_low"
+  ],
+  "parts": [
+    {
+      "month": "2024-01-01",
+      "rows": 30268,
+      "expected": 31740,
+      "missing_in_session": 1472,
+      "outside_session": 0,
+      "first": "2024-01-01 23:00:00+00:00",
+      "last": "2024-01-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-01-01": 1320,
+        "2024-01-15": 152
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "93095bf766f2f17aebd6e30f632b9b95a488222c7c80ba947206258980ee8c6f"
+      },
+      "sha256": "d49dc2fa2e332fa34a05123ceebe09fbd74d866052485a1aee82acb60cbd8b1f"
+    },
+    {
+      "month": "2024-02-01",
+      "rows": 28808,
+      "expected": 28980,
+      "missing_in_session": 172,
+      "outside_session": 0,
+      "first": "2024-02-01 00:00:00+00:00",
+      "last": "2024-02-29 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-02-19": 151,
+        "2024-02-18": 12,
+        "2024-02-06": 2,
+        "2024-02-29": 2,
+        "2024-02-09": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "07b9e3efee905312362aecb836797aa3181529d29ab5d43d3172506758806c1c"
+      },
+      "sha256": "b450d0942cd31273c9f1b2434f31484382384f158d61dd444047719afff48594"
+    },
+    {
+      "month": "2024-03-01",
+      "rows": 27649,
+      "expected": 29040,
+      "missing_in_session": 1391,
+      "outside_session": 0,
+      "first": "2024-03-01 00:00:00+00:00",
+      "last": "2024-03-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-03-29": 1260,
+        "2024-03-28": 121,
+        "2024-03-21": 2,
+        "2024-03-11": 2,
+        "2024-03-19": 2
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "fc6565a200c04991838f3d20559735729fd27d32ebb4d7f338871e41b2c6f966"
+      },
+      "sha256": "b47c4f409b396b81e625f4d698313526bee1392a47d2e01b7622b4054cf71576"
+    },
+    {
+      "month": "2024-04-01",
+      "rows": 30359,
+      "expected": 30360,
+      "missing_in_session": 1,
+      "outside_session": 0,
+      "first": "2024-04-01 00:00:00+00:00",
+      "last": "2024-04-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-04-10": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "54f7fb16a3ce4ab3b34ad2df1eb1c728599263d65478b466bdfa1ec101dba469"
+      },
+      "sha256": "af76d210ed1d4353b7a64d97294ab09fc09e333146c33cd9160e917a36483a32"
+    },
+    {
+      "month": "2024-05-01",
+      "rows": 31463,
+      "expected": 31620,
+      "missing_in_session": 157,
+      "outside_session": 0,
+      "first": "2024-05-01 00:00:00+00:00",
+      "last": "2024-05-31 20:59:00+00:00",
+      "largest_missing_days": {
+        "2024-05-27": 151,
+        "2024-05-22": 2,
+        "2024-05-13": 1,
+        "2024-05-07": 1,
+        "2024-05-21": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "bd4047c59a38ab123b9d3832ee9123e5badcf6c17c61779d6ac095a9f1b56bbc"
+      },
+      "sha256": "9c467edfe25790d790318269b170de8ebff94bd44dc067c318d811ff04511f86"
+    },
+    {
+      "month": "2024-06-01",
+      "rows": 27567,
+      "expected": 27720,
+      "missing_in_session": 153,
+      "outside_session": 0,
+      "first": "2024-06-02 22:00:00+00:00",
+      "last": "2024-06-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-06-19": 152,
+        "2024-06-27": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "70a6e240f30123facf527ae759740f1429548b7526814f0b580e6f621565a311"
+      },
+      "sha256": "6d7e210f888472d9376710cd85677ae366e5c76a77508720c13282d5070a8c0c"
+    },
+    {
+      "month": "2024-07-01",
+      "rows": 31587,
+      "expected": 31740,
+      "missing_in_session": 153,
+      "outside_session": 0,
+      "first": "2024-07-01 00:00:00+00:00",
+      "last": "2024-07-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-07-04": 153
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "6ba3d0f367d166481b8f67076a3f06f36d43d8a603751b99e673faf03120a891"
+      },
+      "sha256": "67d97f41735dc9cb8bb93f604156f1ceaeb20ecd1db4a74ed2a34f7c9f684c05"
+    },
+    {
+      "month": "2024-08-01",
+      "rows": 30240,
+      "expected": 30240,
+      "missing_in_session": 0,
+      "outside_session": 0,
+      "first": "2024-08-01 00:00:00+00:00",
+      "last": "2024-08-30 20:59:00+00:00",
+      "largest_missing_days": {},
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "c107dc93097afc4fa097fe9f4dda8b689b55191c350d792bd6316d5362f1d432"
+      },
+      "sha256": "4807c229dbb7ab39bbbaee1e81364e0feee2e0deb80ea7acaf9e3c8992a774c7"
+    },
+    {
+      "month": "2024-09-01",
+      "rows": 28945,
+      "expected": 29100,
+      "missing_in_session": 155,
+      "outside_session": 0,
+      "first": "2024-09-01 22:00:00+00:00",
+      "last": "2024-09-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-09-02": 153,
+        "2024-09-09": 1,
+        "2024-09-23": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "e4957a8c4e500f9d7a54e843e307e74a965a752154268ffc0176995bace2bfb7"
+      },
+      "sha256": "819da7ee8c3cfab7cdc3cbaf3de6b948c2b28a67f9824b349227b689fc653623"
+    },
+    {
+      "month": "2024-10-01",
+      "rows": 31671,
+      "expected": 31740,
+      "missing_in_session": 69,
+      "outside_session": 0,
+      "first": "2024-10-01 00:00:00+00:00",
+      "last": "2024-10-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2024-10-09": 54,
+        "2024-10-10": 11,
+        "2024-10-08": 1,
+        "2024-10-14": 1,
+        "2024-10-15": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "9063da48bf0341eb3e0d15f32d6f483912ecb5273c8d74727551d851a66a2057"
+      },
+      "sha256": "e1d3ed9a8babb5ca3b0d069b7b5b69d9f33ccb0c04ebfd38119155e4dd833db0"
+    },
+    {
+      "month": "2024-11-01",
+      "rows": 28572,
+      "expected": 28860,
+      "missing_in_session": 288,
+      "outside_session": 0,
+      "first": "2024-11-01 00:00:00+00:00",
+      "last": "2024-11-29 19:43:00+00:00",
+      "largest_missing_days": {
+        "2024-11-28": 151,
+        "2024-11-29": 136,
+        "2024-11-26": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "58e289ae116ce8c491544da6b81b348d4cfd19fcfa4bab0b3992d2d5c2bcf509"
+      },
+      "sha256": "43bebd470ec92e5af78f2dcdfa8866ca6836b6e107cb75d2ee85f90beef743e3"
+    },
+    {
+      "month": "2024-12-01",
+      "rows": 28763,
+      "expected": 30420,
+      "missing_in_session": 1657,
+      "outside_session": 0,
+      "first": "2024-12-01 23:00:00+00:00",
+      "last": "2024-12-31 21:58:00+00:00",
+      "largest_missing_days": {
+        "2024-12-25": 1320,
+        "2024-12-24": 256,
+        "2024-12-31": 61,
+        "2024-12-12": 11,
+        "2024-12-26": 5
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "406de4a4391a368091ccc071b896ada4fb65a176090b4dd8d9723ffbc05e3b38"
+      },
+      "sha256": "b94230579710a1d82f4d3e3543638b9fa7bfda4e9b7b5137940fa0588b988c56"
+    },
+    {
+      "month": "2025-01-01",
+      "rows": 30197,
+      "expected": 31680,
+      "missing_in_session": 1483,
+      "outside_session": 0,
+      "first": "2025-01-01 23:00:00+00:00",
+      "last": "2025-01-31 21:59:00+00:00",
+      "largest_missing_days": {
+        "2025-01-01": 1320,
+        "2025-01-20": 151,
+        "2025-01-19": 5,
+        "2025-01-15": 3,
+        "2025-01-30": 3
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "f96ebd0b4d68e841abb1e27fda2c9245b49ee4b2c3fd07fb54328d5119c093ec"
+      },
+      "sha256": "09499091c2ea1207d70af07a1482bbc4805d70bf9d9d548bf4413fcbe7b5dc2a"
+    },
+    {
+      "month": "2025-02-01",
+      "rows": 27440,
+      "expected": 27600,
+      "missing_in_session": 160,
+      "outside_session": 0,
+      "first": "2025-02-02 23:03:00+00:00",
+      "last": "2025-02-28 21:59:00+00:00",
+      "largest_missing_days": {
+        "2025-02-17": 152,
+        "2025-02-02": 3,
+        "2025-02-03": 2,
+        "2025-02-21": 2,
+        "2025-02-18": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "fae84a892686363d3c550d19e50303a9d20ed825cd74d6c05c49971f20e2b61e"
+      },
+      "sha256": "b4f053c78efb644c4749206e843be0a1f3b3c982134fba544a01045c635b555b"
+    },
+    {
+      "month": "2025-03-01",
+      "rows": 29073,
+      "expected": 29100,
+      "missing_in_session": 27,
+      "outside_session": 0,
+      "first": "2025-03-02 23:00:00+00:00",
+      "last": "2025-03-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-03-03": 25,
+        "2025-03-05": 1,
+        "2025-03-17": 1
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "6ccc2a047f3f86868ab308992569eb1bb7fd8fd709421242bc249eaa136d8949"
+      },
+      "sha256": "850a343d3edbc458914d9d4d491b8b4ac66c17120d1c30212d9056fe49063e44"
+    },
+    {
+      "month": "2025-04-01",
+      "rows": 28950,
+      "expected": 30360,
+      "missing_in_session": 1410,
+      "outside_session": 0,
+      "first": "2025-04-01 00:00:00+00:00",
+      "last": "2025-04-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-04-18": 1260,
+        "2025-04-17": 121,
+        "2025-04-24": 14,
+        "2025-04-29": 5,
+        "2025-04-06": 4
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "05ea46b939a4584baac21f0c0af9823d607fff142479e9188db63d0e620d392f"
+      },
+      "sha256": "9b3e7faad6ee49131ce7f10eff48a524d45ef0d847bd8a7fd9f1373c60ca7385"
+    },
+    {
+      "month": "2025-05-01",
+      "rows": 30087,
+      "expected": 30240,
+      "missing_in_session": 153,
+      "outside_session": 0,
+      "first": "2025-05-01 00:00:00+00:00",
+      "last": "2025-05-30 20:59:00+00:00",
+      "largest_missing_days": {
+        "2025-05-26": 151,
+        "2025-05-11": 2
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "5d5c3ebcda620a8b31c1fe17c722d284d906e6c0b5ee808724fbb84a9f93103d"
+      },
+      "sha256": "6574de77bc24649d28776e938ef9877d16257cb4cbcdd9848a529b2fb33af7c0"
+    },
+    {
+      "month": "2025-06-01",
+      "rows": 28949,
+      "expected": 29100,
+      "missing_in_session": 151,
+      "outside_session": 0,
+      "first": "2025-06-01 22:00:00+00:00",
+      "last": "2025-06-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-06-19": 151
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "218b949bb67495ed53bebd29a2858ad7afcfe2ea29e0ea3b03354d4be7004dc3"
+      },
+      "sha256": "34b56eccbc0e3c3789017bd12ae9b7177f19fd970628d2cbadc2ecfd913151e5"
+    },
+    {
+      "month": "2025-07-01",
+      "rows": 31499,
+      "expected": 31740,
+      "missing_in_session": 241,
+      "outside_session": 0,
+      "first": "2025-07-01 00:00:00+00:00",
+      "last": "2025-07-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-07-04": 241
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "09adce4d2c22e2e3a660d1e79f87467d8bf0ba61c4ed03eabd2f9e6fe7797c2e"
+      },
+      "sha256": "557b43b87d350bd694c5f57c4970ebdc2525fbf5ef828ed44359ecf4fe04108c"
+    },
+    {
+      "month": "2025-08-01",
+      "rows": 28971,
+      "expected": 28980,
+      "missing_in_session": 9,
+      "outside_session": 0,
+      "first": "2025-08-01 00:00:00+00:00",
+      "last": "2025-08-31 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-08-07": 7,
+        "2025-08-28": 2
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "dc56a4a87e1c3c0b5dd040af7d3f5ceef9d4ffe3e4b46bb706ba7ad38e37233e"
+      },
+      "sha256": "1554296ff7ea8efe4c9c7ae01821326426f260fa03f7a041c1166957e256ea0a"
+    },
+    {
+      "month": "2025-09-01",
+      "rows": 30209,
+      "expected": 30360,
+      "missing_in_session": 151,
+      "outside_session": 0,
+      "first": "2025-09-01 00:00:00+00:00",
+      "last": "2025-09-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-09-01": 151
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "a03bce4c5c1ea2df0184cccaab576a4cc299bc71342d7eb2f770b72657fe04b9"
+      },
+      "sha256": "4a9c5021c95e9e6bbdec1c81d7c8530c630fc3c3b548538c7d9d849fd1545d02"
+    },
+    {
+      "month": "2025-10-01",
+      "rows": 31620,
+      "expected": 31620,
+      "missing_in_session": 0,
+      "outside_session": 0,
+      "first": "2025-10-01 00:00:00+00:00",
+      "last": "2025-10-31 20:59:00+00:00",
+      "largest_missing_days": {},
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "2b04f704df85d37d11fc522e44700a4047a6fd718d0d5ac626f52d945e7f8fd1"
+      },
+      "sha256": "63422eb7e9ef394bc3d0716b3eaf5407a6937be8fb673ff2bfcf390686728ac2"
+    },
+    {
+      "month": "2025-11-01",
+      "rows": 27358,
+      "expected": 27660,
+      "missing_in_session": 302,
+      "outside_session": 0,
+      "first": "2025-11-02 23:00:00+00:00",
+      "last": "2025-11-30 23:59:00+00:00",
+      "largest_missing_days": {
+        "2025-11-27": 151,
+        "2025-11-28": 151
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "1a7e5c8b271b76a6c5234b02c7e90640373ebf5cd8a5bfccc7c55429263d2da0"
+      },
+      "sha256": "bd9aced2e1e3bd1fdf0ee4fa6229a354d2434c06d7b550e84e6dc5627c656664"
+    },
+    {
+      "month": "2025-12-01",
+      "rows": 30062,
+      "expected": 31740,
+      "missing_in_session": 1678,
+      "outside_session": 0,
+      "first": "2025-12-01 00:00:00+00:00",
+      "last": "2025-12-31 21:58:00+00:00",
+      "largest_missing_days": {
+        "2025-12-25": 1324,
+        "2025-12-24": 256,
+        "2025-12-31": 61,
+        "2025-12-07": 32,
+        "2025-12-01": 4
+      },
+      "source": {
+        "provider": "Dukascopy BID",
+        "client": "dukascopy-node@1.52.0",
+        "csv_sha256": "1e409c4a46a526603353f8f0cd5f35ae47d6df8993c219882fb85bc6ecf9910c"
+      },
+      "sha256": "b44860b6e72675e4c6573a697ec8ec6bc13da5d271f4cdb82bfe5ced71328c05"
+    }
+  ],
+  "config": "61b16bc5911b4b741ad6238ae3fb57fb299a4ff31cadb96fcdac2015bc2b9c3b",
+  "end": "2026-01-01",
+  "frame_sha256": "ec651f6067bca85b2dbc222714bd319f5bc44852beb20997dd84c0cf33533362",
+  "minute_sha256": "04aaf4702f1cde0105e29fe59b95332a7cdf436310f519d7a3ebf2333bc839fd"
+}

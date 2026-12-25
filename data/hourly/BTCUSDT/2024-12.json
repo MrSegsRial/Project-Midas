@@ -1,0 +1,7 @@
+{
+  "parquet_sha256": "6d658aa5af24163219bff4f6aa8337438d05c1b68340bcd9cbfe3fb96858a91c",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-12.zip",
+    "sha256": "dfec812f73a84257b195cbdaed34d020fa77e845625c061c13bd6a60e7ef9372"
+  }
+}

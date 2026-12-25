@@ -1,0 +1,8 @@
+{
+  "parquet_sha256": "e8fb2378e41e87d07f37c1278ef5086b328cc1fdbe11395dc038b5b4ef56a75d",
+  "source": {
+    "provider": "Dukascopy BID",
+    "client": "dukascopy-node@1.52.0",
+    "csv_sha256": "31d65e5065638f41094b608153f57a5e0cd65b621044a95f650c911165e7238a"
+  }
+}

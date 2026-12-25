@@ -1,0 +1,15 @@
+{
+  "start": "2025-12-01 00:00:00+00:00",
+  "end": "2026-01-01 00:00:00+00:00",
+  "source": {
+    "provider": "Dukascopy BID",
+    "client": "dukascopy-node@1.52.0",
+    "csv_sha256": "1e409c4a46a526603353f8f0cd5f35ae47d6df8993c219882fb85bc6ecf9910c"
+  },
+  "rows": 30062,
+  "absent_minutes": 14578,
+  "gap_count": 28,
+  "longest_gap_min": 2940,
+  "bytes": 819250,
+  "parquet_sha256": "b44860b6e72675e4c6573a697ec8ec6bc13da5d271f4cdb82bfe5ced71328c05"
+}
