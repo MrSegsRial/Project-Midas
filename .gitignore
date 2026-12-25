@@ -1,0 +1,8 @@
+.venv*/
+.lite/
+__pycache__/
+.ruff_cache/
+data/
+snapshots/
+runs/
+*.part

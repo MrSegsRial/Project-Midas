@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIDAS • Research report</title>
+<style>
+:root{color-scheme:dark;--gold:#e7c07a;--green:#56d2b8;--red:#f48580;--soft:#a3afb7;--rule:#30383f}
+*{box-sizing:border-box}body{margin:0;background:#101417;color:#f2f3eb;font:14px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1250px;margin:auto;padding:22px 3%}header,.flex,.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding-bottom:17px;border-bottom:1px solid var(--rule)}strong{font-size:20px;letter-spacing:.22em;color:var(--gold)}
+small,p,th,label{color:var(--soft)}small,.tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+h1{font-size:30px;margin:16px 0 0}h2{font-size:16px;margin:0 0 12px;font-weight:600}p{margin:4px 0 14px}.tag{color:var(--gold)}
+aside,section,article{border:1px solid var(--rule);border-radius:10px;background:#191f23;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr);gap:14px;margin:14px 0}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}b{font-size:24px;display:block;letter-spacing:-.02em}
+canvas{display:block;width:100%;height:310px}#curve{height:155px}#chart{cursor:crosshair;touch-action:none}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 3px;text-align:right;border-bottom:1px solid var(--rule);font-weight:400}td:first-child,th:first-child{text-align:left}
+button{color:#eee;background:#252e33;border:1px solid #46515a;border-radius:5px;min-width:30px;padding:4px 8px;cursor:pointer}button:hover{color:var(--gold)}
+input{accent-color:var(--gold)}.tools{justify-content:flex-start;font-size:12px}.read{font:12px/1.7 monospace;margin:14px 0;color:var(--soft);min-height:22px}
+#trends{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.up{color:var(--green)}.down{color:var(--red)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}article,aside,section{padding:12px}b{font-size:21px}#chart{height:250px}}
+</style></head><body><main>
+<header><strong>◈ MIDAS</strong><span id="mode" class="tag"></span><small>Offline &nbsp; / &nbsp; Paper simulation</small></header>
+<h1 id="ticker"></h1><p id="dates"></p>
+<div id="stats"></div>
+<div class="grid"><section>
+<div class="flex"><h2>Held-out candles</h2><div class="tools"><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="reset">Reset</button></div></div>
+<div class="tools"><label><input id="ma" type="checkbox" checked> EMA 20</label><label><input id="levels" type="checkbox"> Prior support &amp; resistance</label><label><input id="marks" type="checkbox" checked> Trade decisions</label></div>
+<div id="read" class="read"></div><canvas id="chart" aria-label="Candlestick chart"></canvas>
+<div id="trends"></div></section>
+<aside><small>Last historical classification</small><b id="decision"></b><p id="asof"></p>
+<table id="scores"></table><p id="threshold"></p><h2>Simulation assumptions</h2><div id="assumptions"></div></aside></div>
+<div class="grid"><section><div class="flex"><h2>Realized equity</h2><small>Drawdown below in coral</small></div><canvas id="curve"></canvas>
+<div id="compare"></div></section><aside><h2>Held-out evaluation</h2><table id="metrics"></table><p id="majority"></p><h2>SCOUT validation</h2><div id="folds"></div></aside></div>
+<p>Historical research only. No orders, live quotes or recommendations. Scores are uncalibrated. The chart shows up to 2,000 eligible decisions, with gaps compressed. Drag to pan and scroll to zoom. Equity changes at exit only. Intratrade losses can exceed the displayed drawdown.</p>
+</main>
+<script>
+const d=__DATA__,r=d.report,cs=d.candles,$=id=>document.getElementById(id),pct=n=>(100*n).toFixed(2)+'%',fmt=t=>new Date(t).toISOString().slice(0,16).replace('T',' '),price=x=>x.toFixed(x<10?5:2);
+const gold='#e7c07a',green='#56d2b8',red='#f48580',soft='#a3afb7';
+function table(id,header,rows){$(id).innerHTML=[header,...rows].map((row,i)=>'<tr>'+row.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')}
+$('mode').textContent=r.synthetic?'Synthetic test data':'Historical data';
+$('ticker').textContent=r.asset+'  /  '+r.base+' min';
+$('dates').textContent='Test decisions from '+fmt(cs.length===r.test?cs[0].t:r.test_start)+' to '+fmt(cs.at(-1).t)+' UTC  ·  '+r.test+' samples';
+$('stats').innerHTML=[['Simulated return',pct(r.simulated_return)],['Max drawdown',pct(r.max_drawdown)],['Closed trades',r.simulated_trades],['Balanced accuracy',pct(r.metrics[d.model].balanced_accuracy)]].map(([k,v])=>'<article><small>'+k+'</small><b>'+v+'</b></article>').join('');
+$('decision').textContent=d.model+'  /  '+['SELL','WAIT','BUY'][d.signal+1];
+$('asof').textContent=fmt(cs.at(-1).t)+' UTC';
+table('scores',['Model','Sell','Wait','Buy'],Object.entries(d.scores).map(([k,v])=>[k,...v.map(pct)]));
+$('threshold').textContent='Cutoff '+pct(r.confidence_cutoff)+' · Uncertainty (1 − top score) '+pct(1-Math.max(...d.scores[d.model]));
+$('assumptions').textContent=r.delay*r.base+' min delay, '+r.horizon*r.base+' min hold, '+r.cost_round_trip_bps+' bps round trip. '+(r.spot?'Spot long or cash. Sell signals never open shorts.':'Long and hypothetical short. No financing or rollover modeled.');
+table('metrics',['Model','Acc.','Balanced','Log loss'],Object.entries(r.metrics).map(([k,v])=>[k,pct(v.accuracy),pct(v.balanced_accuracy),v.log_loss.toFixed(3)]));
+$('majority').textContent='Majority ('+r.majority_label+') '+pct(r.majority_accuracy);
+$('folds').textContent='Walk-forward log loss   '+r.walk_forward.map(x=>x.metrics.log_loss.toFixed(3)).join('  /  ');
+$('compare').textContent='No trade 0.00%   ·   EMA rule '+pct(r.ema_rule.net_return)+(r.spot?'   ·   Buy and hold '+pct(r.buy_hold_return):'');
+$('trends').innerHTML='<small>Last trend</small>'+Object.entries(d.trends).map(([k,v])=>'<span class="'+(v>0?'up':v<0?'down':'')+'">'+k+'m '+['down','flat','up'][v+1]+'</span>').join('');
+function context(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight,a=Math.min(2,devicePixelRatio);
+ el.width=w*a;el.height=h*a;const c=el.getContext('2d');c.scale(a,a);c.font='11px monospace';return [c,w,h]}
+function line(c,col,x,y,X,Y){c.strokeStyle=col;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+let n=Math.min(90,cs.length),end=cs.length,drag=null;
+function chart(mx){
+ const [c,w,h]=context('chart'),rows=cs.slice(end-n,end),step=(w-76)/n;
+ const low=Math.min(...rows.map(a=>$('levels').checked?Math.min(a.l,a.support):a.l)),high=Math.max(...rows.map(a=>$('levels').checked?Math.max(a.h,a.resistance):a.h));
+ const y=v=>h-36-(v-low)*(h-58)/(high-low||1),x=i=>(i+.5)*step;
+ for(let i=0;i<=4;i++){let v=low+i*(high-low)/4;line(c,'#30383f',0,y(v),w-72,y(v));c.fillStyle=soft;c.fillText(price(v),w-68,y(v)+4)}
+ rows.forEach((a,i)=>{
+  let X=x(i),col=a.c>=a.o?green:red;c.fillStyle=col;line(c,col,X,y(a.h),X,y(a.l));c.fillRect(X-step*.34,y(Math.max(a.o,a.c)),Math.max(1,step*.68),Math.max(1,Math.abs(y(a.o)-y(a.c))));
+  if(i&&$('ma').checked)line(c,gold,x(i-1),y(rows[i-1].ema),X,y(a.ema));
+  if(i&&$('levels').checked)for(let k of ['support','resistance'])line(c,k==='support'?'#69aadd':'#bd98de',x(i-1),y(rows[i-1][k]),X,y(a[k]));
+  if($('marks').checked&&a.signal){c.fillStyle=gold;c.fillText(a.signal>0?'▲':'▼',X-4,a.signal>0?y(a.l)+14:y(a.h)-6)}
+  if(i%Math.ceil(n/Math.max(1,Math.floor(w/150)))===0){c.fillStyle=soft;c.fillText(fmt(a.t).slice(5),X,h-5)}
+ });
+ const i=mx==null?n-1:Math.min(n-1,Math.max(0,Math.floor(mx/step))),a=rows[i];
+ if(mx!=null)line(c,soft,x(i),0,x(i),h-22);
+ $('read').textContent=fmt(a.t)+' UTC  O '+price(a.o)+'  H '+price(a.h)+'  L '+price(a.l)+'  C '+price(a.c)+'  RSI '+a.rsi.toFixed(1)
+}
+function curve(){
+ const [c,w,h]=context('curve'),a=d.curve;
+ for(let j=0;j<2;j++){
+ let lo=j?0:1,hi=lo;for(let v of a){lo=Math.min(lo,v[j]);hi=Math.max(hi,v[j])}
+ const y=v=>(j?109:8)+(hi-v)*(j?37:88)/(hi-lo||1),x=i=>i*(w-66)/(a.length-1);
+ line(c,'#45515b',0,y(j?0:1),w-64,y(j?0:1));
+ c.strokeStyle=j?red:green;c.beginPath();a.forEach((v,i)=>c.lineTo(x(i),y(v[j])));c.stroke();c.fillStyle=c.strokeStyle;c.fillText(j?pct(lo):a.at(-1)[0].toFixed(4),w-62,j?141:22)
+ }}
+function zoom(f){n=Math.min(cs.length,Math.max(15,Math.round(n*f)));end=Math.max(n,end);chart()}
+$('zoomin').onclick=()=>zoom(.72);$('zoomout').onclick=()=>zoom(1.4);$('reset').onclick=()=>{n=Math.min(cs.length,90);end=cs.length;chart()};
+for(const id of ['ma','levels','marks'])$(id).onchange=()=>chart();
+const el=$('chart');el.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:.87)};
+el.onpointerdown=e=>{drag=[e.clientX,end];el.setPointerCapture(e.pointerId)};
+el.onpointerup=el.onpointercancel=()=>drag=null;
+el.onpointermove=e=>{if(drag)end=Math.min(cs.length,Math.max(n,drag[1]+Math.round((drag[0]-e.clientX)*n/(el.clientWidth-76))));chart(e.offsetX)};
+el.onpointerleave=()=>chart();window.onresize=()=>{chart();curve()};chart();curve();
+</script></body></html>

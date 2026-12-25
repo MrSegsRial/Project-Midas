@@ -1,0 +1,100 @@
+# MIDAS v0.3 · Operation Awakening
+
+Offline financial research with historical paper trades. No live orders, brokerage login, Vast.ai API, rental script or credit spending. Start with the included results. The evaluation uses two years of historical minute prices and four forward tests in 2025.
+
+## Downloads
+
+Get the [complete release, Windows Lite or GPU inputs](https://github.com/MrSegsRial/Project-Midas/releases/tag/v0.3). The complete ZIP includes the raw data and prepared snapshots. GitHub’s automatic source ZIP omits those folders. If you cloned this repository, extract the data and snapshots folders from the complete ZIP into the repository root.
+
+## On your Windows laptop
+
+1. Extract the entire ZIP into a new folder. Open `RUN_WINDOWS.bat` and choose **1** for the 2025 comparison or **2** for the small August 2024 trial. You can also open [the comparison](results/walk/comparison.html) and [the trial](results/trial/comparison.html) directly in a browser. These reports work offline.
+2. Click a model row. Change the asset or quarter. Toggle equity, drawdown or calibration and click legend entries to hide a series. The trade table filters wins and losses and exports the selection. Flat returns can mean zero trades.
+3. To test your N4020, install 64-bit Python 3.12 with **Add Python to PATH** checked. Choose **3** to install only NumPy in a private folder and time both markets. Each benchmark runs the four exported models from a stored input. Loading, downloading and feature preparation are excluded.
+4. Read [the findings and limitations](RESULTS.md) before interpreting the scores. For GPU commands, see [RTX 3090 instructions](GPU.md). No GPU is needed to inspect or replay the included outputs.
+
+The smaller Windows download includes the two reports, CSV results and the final quarter's portable models. The complete release adds all folds, actual minute data, training snapshots, checkpoints, source, tests and the original v0.2 project in `legacy/`. Each release uses the same model outputs.
+
+## Reproduce on Linux CPU
+
+Use Python 3.11 or 3.12 x86-64 with venv. Run commands from the extracted MIDAS03 folder. The complete release includes the data and prepared snapshots. Python setup needs internet access. Results open locally.
+
+```bash
+bash setup_linux.sh cpu
+.venv-cpu/bin/python verify_results.py
+bash run_study.sh cpu trial 10
+bash run_study.sh cpu walk 60
+```
+
+The first training command uses one epoch per neural size on a real trial. The walk requires a successful trial for this device and configuration and performs four sequential fits per market. Numbers at the end are minutes per launcher invocation. They are soft training deadlines. Previous completed epochs and folds resume automatically. Re-running in the same directory checks completed files and skips completed folds. The launcher writes your own experiments under `runs/awakening/cpu/`. The shipped `results/` directory stays separate.
+
+```bash
+.venv-cpu/bin/python launch.py status --trial
+.venv-cpu/bin/python launch.py status
+.venv-cpu/bin/python launch.py report --trial
+.venv-cpu/bin/python launch.py report
+```
+
+Logs include batch counts, current model ETA in seconds, validation loss, checkpoint paths and available GPU statistics. A rough remaining run ETA appears after the first newly timed fold. It weights elapsed time by history length and approximate market coverage. For running experiments see `status.json` and `progress.jsonl`. The model checkpoints contain optimizer, AMP scaler, RNG state, best weights, losses and completed epoch. Interrupting an epoch loses only that epoch's progress. The tree phase restarts an unfinished fit. Keep the whole job directory. Load only trusted checkpoints.
+
+## Local inference
+
+The final quarter bundles include an XGBoost tree export, exact training scaler, two sequence model weights, a logistic stacking head, temperature parameters, feature order and example window. The NumPy implementation evaluates all four without PyTorch, scikit-learn or XGBoost. The sample represents a historical close, with SELL, WAIT and BUY probabilities. A rejected forecast prints ABSTAIN.
+
+```bash
+python -m pip install -r requirements-lite.txt
+python benchmark_local.py
+python infer.py results/walk/BTCUSDT/2025-10-01/bundle --repeat 300
+python infer.py results/walk/XAUUSD/2025-10-01/bundle --repeat 300
+```
+
+To score a custom window, add `--input window.json`. Supply eight consecutive feature vectors, oldest to newest, in the order listed in model.json. The complete release can rebuild features from raw data with pandas. For example, use the following commands after Linux setup.
+
+```bash
+.venv-cpu/bin/python replay.py results/walk/BTCUSDT/2025-10-01/bundle --save window.json
+.venv-cpu/bin/python replay.py results/walk/XAUUSD/2025-10-01/bundle --at 2025-12-31T20:15:00Z
+```
+
+Add `--csv minutes.csv` to use a local file with timestamp, open, high, low, close and volume. Use matching UTC minute-open candles for the same feed. Include exchange volume for BTC. Use Dukascopy BID candles for gold. Use epoch milliseconds, microseconds or ISO UTC timestamps consistently. Include enough history for 200 completed four-hour bars and eight adjacent decisions. Use the original history from January 2024 to reproduce the same indicator state. CSV input is read into RAM, so use bounded samples on the N4020. The replay refuses missing or incomplete decision windows. It has no live-data connection.
+
+## Validate data or create another study
+
+```bash
+source .venv-cpu/bin/activate
+python launch.py download
+python launch.py prepare --trial
+python launch.py prepare
+python crosscheck.py
+python audit_ticks.py
+python -m unittest discover -v
+```
+
+Download verifies local SHA-256 manifests and reuses completed months. For a network rebuild use a separate copy with empty data and snapshots folders. Node.js 24 LTS with npm is required for missing Dukascopy files. The pinned client uses public BID data and stops on access errors. Respect the providers' terms and request limits. Price checks use provider hourly candles and bid ticks for disputed hours. Fresh provider revisions can change a snapshot. Keep original downloads to reproduce this release. The sources are [Binance spot archives](https://data.binance.vision/), [Dukascopy](https://www.dukascopy.com/swiss/english/marketwatch/historical/) and [dukascopy-node](https://www.dukascopy-node.app/).
+
+Copy `experiment.json` for a custom configuration. Set a new name. Adjust the frames, delay, horizon, thresholds, cost assumptions, random seed, sequence length, tree depth and rounds, neural width, learning rate, patience, epoch count or batch size. Keep frames unique, widths divisible by four and dates at UTC month starts. Retain separate trial and walk dates. Use a fresh period after 2025 for any new performance claim. The following example assumes the data dates are unchanged and the new file has a new name.
+
+```bash
+python launch.py prepare --config my-study.json --snapshots my-snapshots --trial
+python launch.py prepare --config my-study.json --snapshots my-snapshots
+python launch.py trial --config my-study.json --snapshots my-snapshots
+python launch.py walk --config my-study.json --snapshots my-snapshots
+python launch.py report --config my-study.json --snapshots my-snapshots
+```
+
+Use the same custom arguments on resume. Run `download --config my-study.json` first when extending history. A new snapshot hash or changed configuration blocks accidental reuse of old results. Avoid training multiple jobs into the same directory.
+
+## Inspect the files
+
+| Location | Contents |
+|---|---|
+| results/walk/comparison.csv | Per-market, per-fold and pooled model metrics |
+| results/walk/trades.csv | Model decisions, fills, realized profit, adverse excursions and intratrade drawdown |
+| results/walk/comparison.json | Full precision, recall, Brier scores, reliability bins, confidence controls and baselines |
+| results/walk/ASSET/DATE | Predictions in Parquet, split boundaries, runtime, checkpoint and local export |
+| results/trial | Real pilot and validation-only model size comparison |
+| snapshots/walk/ASSET/manifest.json | Per-month counts, hashes, missing sessions and exact feature schema |
+| data/raw | Minute prices, provider information and progress logs |
+| data/hourly and data/tick_checks | Hourly comparisons and tick evidence |
+| legacy | Preserved v0.2 project and frozen January–March BTCUSDT experiment |
+
+To reproduce the earlier baseline separately, use the instructions inside `legacy/README.md`. Its data folder is independent. Only the initial historical price data were reused. Its model outputs were excluded from v0.3 fitting.

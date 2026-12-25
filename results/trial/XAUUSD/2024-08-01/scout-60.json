@@ -1,0 +1,7 @@
+{
+  "model": "SCOUT",
+  "rounds": 60,
+  "trees": 180,
+  "seconds": 0.5438291450000179,
+  "validation_loss": 1.10331392288208
+}

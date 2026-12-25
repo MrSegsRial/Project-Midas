@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIDAS | Model comparison</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1215;--panel:#171d21;--rule:#2c353c;--muted:#a0aeb6;--text:#eef2f1;--gold:#f1c579;--teal:#51cfb2;--red:#f3877d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header,main{width:min(1280px,94%);margin:auto}header,.flex,.line,.seg{display:flex;align-items:center;gap:12px}header,.flex{justify-content:space-between;flex-wrap:wrap}
+header{height:70px;border-bottom:1px solid var(--rule)}.brand{letter-spacing:4px;color:var(--gold);font-size:21px;font-weight:700}.version{letter-spacing:1px;font-size:11px;color:var(--muted);border-left:1px solid #51575b;padding-left:14px}
+small,.micro{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.2;letter-spacing:-1.1px}h2{font-size:17px;font-weight:600;letter-spacing:-.25px}p{color:var(--muted);font-size:13px}.intro{padding:27px 0 22px}.intro p{margin-top:7px}.dot{display:inline-block;background:var(--teal);border-radius:50%;width:7px;height:7px;margin-right:6px;vertical-align:1px}
+button,select{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:0;border-radius:6px;cursor:pointer;padding:7px 12px}select,button.out{background:var(--panel);border:1px solid #38444b;color:var(--text);padding:9px 12px}
+button:hover{color:white;background:#293138}.seg{background:#101519;border:1px solid var(--rule);padding:3px;border-radius:9px;gap:2px}button.active{background:#343329;color:var(--gold)}.seg button{font-weight:600}.seg.small button{font-size:12px;padding:5px 10px}
+section,aside{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px;min-width:0}
+section+section,.grid,section+.grid,.grid+section{margin-top:16px}.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(325px,1fr);gap:16px}.grid.half{grid-template-columns:1fr 1fr}.grid section{margin:0}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin-top:10px}td,th{padding:11px 9px;line-height:1.45;border-bottom:1px solid var(--rule)}th{font-size:12px;color:var(--muted);font-weight:500}td{font-size:13px}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:none}tr.selectable{cursor:pointer}tr.selectable:hover{background:#202a30}tr.selected{background:#252a2c;box-shadow:inset 2px 0 var(--gold)}
+.marker{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 9px 0 4px}.num{font-weight:600}#ranks td:first-child{font-size:13px;letter-spacing:.5px;font-weight:600}#ranks td{font-size:14px}.pos{color:var(--teal)}.neg{color:var(--red)}.muted{color:var(--muted)}.gold{color:var(--gold)}.note{margin-top:12px;font-size:12px;color:var(--muted)}
+#plot{display:block;width:100%;height:237px;cursor:crosshair;touch-action:pan-y}.legend{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}.legend button{padding:5px;color:var(--text);font-size:12px}.legend button.off{opacity:.45;text-decoration:line-through}.plotbox{position:relative}#tooltip{position:absolute;pointer-events:none;background:#11181df7;border:1px solid #444e55;padding:10px;font-size:12px;min-width:148px;border-radius:7px;top:3px;display:none}
+#tooltip b{float:right;margin-left:12px}.wide{margin-top:16px}.meter{display:flex;overflow:hidden;border-radius:4px;height:8px;margin:12px 0}.meter i{display:block}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.duo b{display:block;font-size:25px;letter-spacing:-.5px}.mini{font-size:12px}.mini td,.mini th{padding:8px 5px}.rule{border-top:1px solid var(--rule);padding-top:14px;margin-top:14px}
+summary{cursor:pointer;font-weight:600}details{margin:18px 0}details p{padding:6px 0}footer{padding:18px 0 30px;color:var(--muted);font-size:12px}#history button:disabled{opacity:.35;cursor:default}
+@media(max-width:920px){.grid,.grid.half{grid-template-columns:1fr}.intro{gap:16px}header{height:auto;padding:14px 0}.grid{gap:12px}.line{gap:8px;flex-wrap:wrap}.brand{font-size:17px}.version{font-size:10px}h1{font-size:27px}section,aside{padding:14px}.micro{font-size:10px}#ranks td{font-size:13px}#ranks :is(td,th):first-child{position:sticky;left:0;background:var(--panel)}#ranks tr.selected td:first-child{background:#252a2c}#plot{height:225px}.intro select{max-width:145px}}
+@media(max-width:500px){.version{display:none}.intro .line{gap:5px}.intro button{padding:7px}.intro select{padding:9px 4px}h2{font-size:16px}small{font-size:10px}.note{font-size:12px}}
+</style></head><body>
+<header><div class="line"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2 30 16 16 30 2 16Z" stroke="#eabe6e" stroke-width="2.2"/><path d="M8 16 16 8 24 16 16 24Z" fill="#eabe6e"/><path d="m12 16 4-4 4 4-4 4Z" fill="#11161a"/></svg><span class="brand">MIDAS</span><span class="version">V0.3 &nbsp; / &nbsp; AWAKENING</span></div><div class="micro"><span class="dot"></span> Historical data &nbsp; / &nbsp; Simulation</div></header>
+<main>
+<div class="flex intro"><div><h1>Model comparison</h1><p id="subtitle"></p></div><div class="line"><div class="seg" id="assets"></div><select id="period" aria-label="Test interval"></select></div></div>
+<section><div class="flex"><h2>Prediction and trading results</h2><p id="cost"></p></div><div class="scroll" id="ranks"></div><p class="note" id="context"></p></section>
+<div class="grid">
+<section><div class="flex"><h2 id="curveTitle">Simulated performance</h2><div class="seg small" id="view"><button data-mode="equity" class="active">Return</button><button data-mode="drawdown">Drawdown</button><button data-mode="calibration">Calibration</button></div></div>
+<div class="legend" id="legend"></div><div class="plotbox"><canvas id="plot" aria-label="Model performance chart"></canvas><div id="tooltip"></div></div><p class="note" id="description"></p></section>
+<aside><div class="flex"><h2 id="model"></h2><select aria-label="Focus model" id="focus"></select></div><div id="detail"></div></aside></div>
+<div class="grid half"><section><div class="flex"><h2>Market regimes</h2><small class="selectedName"></small></div><div class="scroll" id="regimes"></div><p class="note">Regimes use trailing returns and volatility at the decision. High volatility takes precedence. Returns compound only trades assigned to that regime.</p></section>
+<section><div class="flex"><h2>Benchmarks</h2><small>Same test interval</small></div><div class="scroll" id="controls"></div><p id="benchmark" class="note"></p></section></div>
+<section class="wide"><div class="flex"><h2>Calibration and abstention</h2><small>Lower loss and calibration error are better</small></div><div class="scroll" id="cal"></div><p id="abstain" class="note"></p></section>
+<section id="history"><div class="flex"><div class="line"><h2>Trade history</h2><small class="selectedName"></small></div><div class="line"><select id="filter" aria-label="Filter trades"><option value="all">All outcomes</option><option value="win">Gains</option><option value="loss">Losses</option></select><button class="out" id="csv">Export CSV</button></div></div><div class="scroll" id="ledger"></div>
+<div class="flex wide"><p id="page"></p><div class="line"><button id="prev" class="out">Previous</button><button id="next" class="out">Next</button></div></div></section>
+<section><h2 id="foldTitle">Walk-forward tests</h2><div class="scroll" id="folds"></div><p class="note" id="audit"></p>
+<details><summary>How to read the results</summary><div id="method"></div></details></section>
+<footer>Research simulation only. No orders were sent. Historical performance does not establish future profitability.</footer></main>
+<script>
+const report=/*DATA*/;
+const $=id=>document.getElementById(id),cfg=report.config,names=['SCOUT','ORACLE','PROPHET','MIDAS'];
+const colors={SCOUT:'#53cfb3',ORACLE:'#81b7fb',PROPHET:'#c5a1ef',MIDAS:'#f1c579','EMA 9/50':'#e28478','Buy and hold':'#a7b3b9'};
+let sym=cfg.assets[0],period='All',focus='MIDAS',mode='equity',page=0,ledger=[],hidden=new Set(['EMA 9/50','Buy and hold']);
+const group=()=>report.assets[sym].groups[period],number=n=>n.toLocaleString('en-US'),pct=(n,d=2)=>n==null?'—':(n*100).toFixed(d)+'%',sg=n=>'<span class="'+(n>0?'pos':n<0?'neg':'muted')+'">'+(n>0?'+':'')+pct(n)+'</span>',fix=n=>n==null?'—':n.toFixed(3),stamp=t=>t.slice(0,16);
+const marker=n=>'<span class="marker" style="background:'+colors[n]+'"></span>'+n;
+function table(id,head,rows,click=false){
+ $(id).innerHTML='<table class="'+(id==='ranks'?'':'mini')+'"><thead><tr>'+head.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(click?'class="selectable '+(names[i]===focus?'selected':'')+'"':'')+'>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ if(click)$(id).querySelectorAll('tbody tr').forEach((r,i)=>r.onclick=()=>{focus=names[i];refresh()});
+}
+$('assets').innerHTML=cfg.assets.map(x=>'<button>'+x+'</button>').join('');
+$('assets').querySelectorAll('button').forEach(b=>b.onclick=()=>{sym=b.textContent;refresh()});
+$('period').innerHTML=Object.keys(report.assets[sym].groups).map((k,i)=>'<option value="'+k+'">'+(k==='All'?(report.trial?'Real trial':'All quarters'):'Q'+i+' · '+k.slice(0,4))+'</option>').join('');
+$('period').onchange=e=>{period=e.target.value;refresh()};
+$('focus').innerHTML=names.map(x=>'<option>'+x+'</option>').join('');
+$('focus').onchange=e=>{focus=e.target.value;refresh()};
+$('view').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;legend();draw()});
+function refresh(){
+ const a=report.assets[sym],g=group(),m=g.models[focus],s=m.simulation,fee=Object.values(cfg.costs_bps[sym]).reduce((a,b)=>a+b,0);
+ $('assets').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===sym));
+ $('focus').value=focus;
+ document.querySelectorAll('.selectedName').forEach(e=>{e.textContent=focus;e.style.color=colors[focus]});
+ $('subtitle').textContent=(report.trial?'Real-data trial':'Walk-forward test')+'  /  '+g.start.slice(0,10)+' to '+g.end.slice(0,10)+' UTC  /  '+number(g.samples)+' decisions';
+ $('cost').textContent=fee+' bps round trip  ·  '+cfg.horizon*cfg.base+' min hold  ·  '+pct(cfg.confidence,0)+' cutoff';
+ table('ranks',['Model','Accuracy','Balanced acc.','Log loss','Coverage','Trades','Net return','Max drawdown'],names.map(k=>{let z=g.models[k],t=z.simulation;return [marker(k),pct(z.metrics.accuracy),pct(z.metrics.balanced_accuracy),fix(z.metrics.log_loss),pct(z.coverage,1),number(t.trades),sg(t.net_return),sg(t.max_drawdown)]}),true);
+ $('context').textContent='Select a model row for details. Coverage includes confident WAIT predictions. Majority-class accuracy was '+pct(g.majority)+'.';
+ $('model').textContent='Decision breakdown';
+ $('detail').innerHTML='<div class="duo"><div><small>Abstained</small><b>'+pct(1-m.coverage,1)+'</b></div><div><small>Trades</small><b>'+number(s.trades)+'</b></div></div><div class="meter"><i style="width:'+pct(1-m.coverage)+';background:#45525c"></i><i style="width:'+pct(m.wait/g.samples)+';background:#f1c579"></i><i style="width:'+pct(m.coverage-m.wait/g.samples)+';background:#51cfb2"></i></div><p>'+number(m.abstained)+' below cutoff · '+number(m.wait)+' WAIT · '+number(g.samples-m.abstained-m.wait)+' directional</p><div class="rule"><small>Cost sensitivity</small><div id="costs"></div></div><p class="note">'+(s.trades?'Worst adverse excursion '+pct(s.worst_trade_mae)+'.':'No positions opened. Flat equity reflects inactivity.')+'</p>';
+ table('costs',['No costs','Base cost','Double cost'],[[sg(m.cost_stress.gross),sg(s.net_return),sg(m.cost_stress.double)]]);
+ table('regimes',['Regime','Rows','Accuracy','Covered','Trades','Return'],Object.entries(m.regimes).map(([k,v])=>[k,number(v.samples),pct(v.accuracy,1),pct(v.coverage,1),v.trades,sg(v.net_return)]));
+ table('controls',['Policy','Trades','Net return','Max drawdown'],Object.entries(g.baselines).map(([k,v])=>[k,number(v.simulation.trades),sg(v.simulation.net_return),sg(v.simulation.max_drawdown)]).concat([[focus+' · no cutoff',number(m.unfiltered.trades),sg(m.unfiltered.net_return),sg(m.unfiltered.max_drawdown)]]));
+ $('benchmark').textContent=sym==='BTCUSDT'?'BTC spot is long or cash. SELL signals cannot open shorts. Buy and hold uses one position for this interval.':'Gold uses hypothetical long and short positions on bid prices with fixed estimated costs. Financing is excluded.';
+ table('cal',['Model','Raw ECE','Scaled ECE','Raw Brier','Scaled Brier','Covered accuracy','No cutoff return'],names.map(k=>{let v=g.models[k];return [marker(k),pct(v.uncalibrated.ece_10),pct(v.metrics.ece_10),fix(v.uncalibrated.brier),fix(v.metrics.brier),pct(v.abstention[cfg.confidence.toFixed(4)].selective_accuracy),sg(v.unfiltered.net_return)]}));
+ $('abstain').textContent=focus+' coverage by confidence cutoff  ·  '+Object.entries(m.abstention).map(([k,v])=>pct(+k,0)+' → '+pct(v.coverage,1)).join('  /  ')+'. ECE measures the gap between top confidence and observed accuracy across ten bins.';
+ $('foldTitle').textContent=report.trial?'Trial size benchmarks':'Walk-forward tests · '+focus;
+ if(report.trial){
+ table('folds',['Model','Width / rounds','Parameters / trees','Fit seconds','Validation loss'],a.folds[0].benchmark.map(b=>[b.model,b.width||b.rounds,number(b.parameters||b.trees),b.seconds.toFixed(2),fix(b.validation_loss)]));
+ }else{
+ table('folds',['Test start','Fit rows','Test rows','Temperature','Accuracy','Trades','Net return','Max drawdown'],a.folds.map(f=>{let t=a.groups[f.fold].models[focus];return [f.fold,number(f.blocks.fit.rows),number(f.blocks.test.rows),fix(f.temperatures[focus]),pct(t.metrics.accuracy),t.simulation.trades,sg(t.simulation.net_return),sg(t.simulation.max_drawdown)]}));
+ }
+ $('audit').textContent=number(a.minute_rows)+' observed one-minute candles. '+number(a.missing)+' minutes absent against the assumed schedule. No gaps filled. Device '+report.hardware.device.toUpperCase()+'.';
+ $('method').innerHTML='<p>Each prediction uses completed bars only. The three months preceding each test are reserved separately for early stopping, stacking, and probability calibration. Labels ending at or past a boundary are removed. All sequences require '+cfg.seq+' consecutive bars.</p><p>Calibrated scores below '+pct(cfg.confidence,0)+' cause abstention. WAIT is a distinct predicted class. Execution waits '+cfg.base*cfg.delay+' minutes. Only one unlevered trade can be open per model. Costs are fixed assumptions. Gross and double-cost columns replay the same trades.</p><p>Drawdown includes minute highs and lows while positions are open. Within one minute the favorable extreme is assumed to occur first, a conservative estimate. Closing equity excludes unrealized changes until exit. The trade path excludes the exit minute after its opening price.</p><p>Volatility above the trailing 75th percentile takes precedence. The other regimes compare trailing twelve-hour log movement with realized volatility. Reported metrics apply to eligible intervals only.</p>';
+ page=0;historyTable();legend();draw();
+}
+function historyTable(){
+ const filter=$('filter').value;
+ ledger=group().models[focus].ledger.filter(r=>filter==='all'||(filter==='loss'?r.net<0:r.net>0));
+ let first=page*8,rows=ledger.slice(first,first+8);
+ $('csv').disabled=!ledger.length;
+ $('prev').disabled=!page;$('next').disabled=first+8>=ledger.length;
+ if(rows.length)table('ledger',['Entry UTC','Exit UTC','Side','Regime','Entry price','Exit price','Gross','Net','Adverse move'],rows.map(r=>[stamp(r.entry),stamp(r.exit),r.side>0?'Long':'Short',r.regime,r.price.toFixed(3),r.exit_price.toFixed(3),sg(r.gross),sg(r.net),sg(r.mae)]));
+ else $('ledger').innerHTML='<p class="rule">No matching trades in this interval.</p>';
+ $('page').textContent=rows.length?(first+1)+'–'+(first+rows.length)+' of '+number(ledger.length):'0 trades';
+}
+$('filter').onchange=()=>{page=0;historyTable()};
+$('next').onclick=()=>{page++;historyTable()};$('prev').onclick=()=>{page--;historyTable()};
+$('csv').onclick=()=>{
+ if(!ledger.length)return;
+ const fields=Object.keys(ledger[0]),rows=[fields,...ledger.map(r=>fields.map(k=>r[k]))];
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=sym+'-'+focus+'-'+period+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+function activeNames(){return mode==='equity'?[...names,...Object.keys(group().baselines).filter(k=>k!=='Cash')]:names}
+function legend(){
+ $('view').querySelectorAll('button').forEach(b=>b.classList.toggle('active',mode===b.dataset.mode));
+ $('legend').innerHTML=activeNames().map(k=>'<button data-k="'+k+'" class="'+(hidden.has(k)?'off':'')+'">'+marker(k)+'</button>').join('');
+ $('legend').querySelectorAll('button').forEach(b=>b.onclick=()=>{let k=b.dataset.k;if(hidden.has(k))hidden.delete(k);else if(activeNames().filter(x=>!hidden.has(x)).length>1)hidden.add(k);legend();draw()});
+ $('description').textContent=mode==='calibration'?'Each dot shows mean confidence and accuracy in an occupied bin. The diagonal indicates perfect calibration.':mode==='drawdown'?'Deepest intratrade drawdown for positions exiting each day. Days without exits show zero.':'Daily realized return after costs. Click legend entries to toggle lines. Flat series may overlap.';
+}
+function draw(mouse){
+ const g=group(),el=$('plot'),w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio,2);
+ el.width=w*d;el.height=h*d;const ctx=el.getContext('2d');ctx.scale(d,d);
+ const items=activeNames().filter(k=>!hidden.has(k)),cal=mode==='calibration',n=g.days.length;
+ const series={};let min=0,max=0;
+ if(!cal) for(const k of items){
+  let v=(g.models[k]||g.baselines[k])[mode].map(x=>mode==='equity'?x-1:x);
+  series[k]=v;min=Math.min(min,...v);max=Math.max(max,...v);
+ }
+ if(cal)max=1;else if(max===min){max=.01;min=-.01}else{let pad=(max-min)*.11;max+=pad;min-=pad}
+ const left=56,right=w-13,top=16,bottom=h-27,x=i=>left+i*(right-left)/(n-1),y=v=>bottom-(v-min)*(bottom-top)/(max-min);
+ function line(x1,y1,x2,y2,col,weight=1){ctx.strokeStyle=col;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+ ctx.font='11px Arial';ctx.fillStyle='#98a7b2';ctx.textAlign='right';
+ let steps=w<500?3:5;
+ for(let i=0;i<=steps;i++){
+  let p=i/steps,v=min+p*(max-min),j=Math.round(p*(n-1));
+  line(left,y(v),right,y(v),'#303940');ctx.fillText(pct(v,cal?0:(max-min<.1?2:1)),left-8,y(v)+4);
+  ctx.textAlign=i===0?'left':i===steps?'right':'center';
+  ctx.fillText(cal?pct(p,0):g.days[j].slice(5),cal?left+p*(right-left):x(j),h-6);ctx.textAlign='right';
+ }
+ ctx.setLineDash([4,4]);line(left,y(0),right,y(cal?1:0),'#78858d');ctx.setLineDash([]);
+ for(const k of items){
+  if(cal){
+   for(const [count,conf,acc] of g.models[k].confidence_bins){
+    ctx.beginPath();ctx.arc(left+(right-left)*conf,y(acc),3+6*Math.sqrt(count/g.samples),0,Math.PI*2);
+    ctx.globalAlpha=.8;ctx.fillStyle=colors[k];ctx.fill();ctx.globalAlpha=1;
+   }
+  }else{
+   let a=series[k];ctx.beginPath();ctx.strokeStyle=colors[k];ctx.lineWidth=k===focus?2.4:1.6;
+   if(!names.includes(k))ctx.setLineDash([5,4]);
+   a.forEach((v,i)=>{if(i&&mode==='equity')ctx.lineTo(x(i),y(a[i-1]));ctx.lineTo(x(i),y(v))});ctx.stroke();ctx.setLineDash([]);
+  }
+ }
+ let tip=$('tooltip');tip.style.display='none';
+ if(!cal&&mouse!=null&&mouse>=left&&mouse<=right){
+  let i=Math.round((mouse-left)*(n-1)/(right-left));line(x(i),top,x(i),bottom,'#82909c');tip.style.display='block';tip.style.left=Math.max(0,Math.min(mouse+12,w-177))+'px';
+  tip.innerHTML='<small>'+g.days[i]+'</small>'+items.map(k=>'<div>'+marker(k)+'<b>'+pct(series[k][i])+'</b></div>').join('')
+ }
+}
+$('plot').onpointermove=e=>draw(e.offsetX);$('plot').onpointerleave=()=>draw();window.onresize=()=>draw();refresh();
+</script></body></html>

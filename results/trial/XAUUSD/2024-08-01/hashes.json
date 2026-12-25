@@ -1,0 +1,8 @@
+{
+  "predictions.parquet": "340c84a610af67c7b13bf90bbde9150b18d20c65b088ab5c9bbd880ea911a0e2",
+  "done.json": "128bb82e6810125a724aebe7bb9624f15aeb675f8fddc2271fbd4a1c3cc06422",
+  "bundle/model.json": "75e26e216792ebc7b679cbe9dac99954b183f0da94c38a705e657d883deb8d49",
+  "bundle/weights.npz": "1112cca1742ae3be8a4bb94d996b851c24cb5dd2e9e4d0f22b79f244707b4d74",
+  "bundle/scout-lite.json": "25e25297c1b714ab3fa2ab21917aa698a68fcd221f8d783456c3ffa971b21726",
+  "bundle/example.json": "38071f11bdd4fc82522b62d166815bb107694a99b49e5346dae921b1c9580c51"
+}

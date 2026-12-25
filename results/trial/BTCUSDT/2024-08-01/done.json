@@ -1,0 +1,125 @@
+{
+  "asset": "BTCUSDT",
+  "fold": "2024-08-01",
+  "blocks": {
+    "fit": {
+      "rows": 8404,
+      "first": "2024-02-03 09:45:00+00:00",
+      "last": "2024-04-30 22:30:00+00:00",
+      "last_label": "2024-04-30 23:45:00+00:00"
+    },
+    "validation": {
+      "rows": 2971,
+      "first": "2024-05-01 00:00:00+00:00",
+      "last": "2024-05-31 22:30:00+00:00",
+      "last_label": "2024-05-31 23:45:00+00:00"
+    },
+    "stack": {
+      "rows": 2875,
+      "first": "2024-06-01 00:00:00+00:00",
+      "last": "2024-06-30 22:30:00+00:00",
+      "last_label": "2024-06-30 23:45:00+00:00"
+    },
+    "calibration": {
+      "rows": 2971,
+      "first": "2024-07-01 00:00:00+00:00",
+      "last": "2024-07-31 22:30:00+00:00",
+      "last_label": "2024-07-31 23:45:00+00:00"
+    },
+    "test": {
+      "rows": 2971,
+      "first": "2024-08-01 00:00:00+00:00",
+      "last": "2024-08-31 22:30:00+00:00",
+      "last_label": "2024-08-31 23:45:00+00:00"
+    }
+  },
+  "benchmark": [
+    {
+      "model": "SCOUT",
+      "rounds": 60,
+      "trees": 180,
+      "seconds": 1.019076344000041,
+      "validation_loss": 1.010627269744873
+    },
+    {
+      "model": "SCOUT",
+      "rounds": 30,
+      "trees": 90,
+      "seconds": 0.6317887399998199,
+      "validation_loss": 1.017775535583496
+    },
+    {
+      "model": "ORACLE",
+      "width": 16,
+      "parameters": 11187,
+      "seconds": 1.0749578889999611,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.0970306577104512,
+          "validation_loss": 1.0735455751419067
+        }
+      ],
+      "validation_loss": 1.0735455751419067,
+      "amp_steps": 0
+    },
+    {
+      "model": "ORACLE",
+      "width": 32,
+      "parameters": 28515,
+      "seconds": 2.987808614000187,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.069002339334199,
+          "validation_loss": 1.028235673904419
+        }
+      ],
+      "validation_loss": 1.028235673904419,
+      "amp_steps": 0
+    },
+    {
+      "model": "PROPHET",
+      "width": 16,
+      "parameters": 6595,
+      "seconds": 3.3189919559999908,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.0766326225165166,
+          "validation_loss": 1.0344020128250122
+        }
+      ],
+      "validation_loss": 1.0344020128250122,
+      "amp_steps": 0
+    },
+    {
+      "model": "PROPHET",
+      "width": 32,
+      "parameters": 21379,
+      "seconds": 4.637276860000156,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.0748013456662495,
+          "validation_loss": 1.0180772542953491
+        }
+      ],
+      "validation_loss": 1.0180772542953491,
+      "amp_steps": 0
+    }
+  ],
+  "temperatures": {
+    "SCOUT": 1.1917097627457225,
+    "ORACLE": 0.5000046282123812,
+    "PROPHET": 1.2325712197310774,
+    "MIDAS": 1.7666523508262486
+  },
+  "export_error": {
+    "SCOUT": 1.1708085156936221e-07,
+    "ORACLE": 5.880633047183892e-08,
+    "PROPHET": 5.0786028715776865e-08,
+    "MIDAS": 9.491992725152443e-08
+  },
+  "portable_ms": 3.0840768333272686
+}

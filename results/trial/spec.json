@@ -1,0 +1,66 @@
+{
+  "config": {
+    "version": "0.3",
+    "name": "awakening",
+    "assets": [
+      "BTCUSDT",
+      "XAUUSD"
+    ],
+    "start": "2024-01-01",
+    "trial": [
+      "2024-08-01",
+      "2024-09-01"
+    ],
+    "boundaries": [
+      "2025-01-01",
+      "2025-04-01",
+      "2025-07-01",
+      "2025-10-01",
+      "2026-01-01"
+    ],
+    "base": 15,
+    "frames": [
+      15,
+      60,
+      240
+    ],
+    "horizon": 4,
+    "delay": 1,
+    "seq": 8,
+    "batch": 256,
+    "seed": 42,
+    "width": 16,
+    "compare_width": 32,
+    "epochs": 3,
+    "patience": 2,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "rounds": 60,
+    "depth": 3,
+    "tree_lr": 0.06,
+    "stack_C": 1.0,
+    "confidence": 0.55,
+    "costs_bps": {
+      "BTCUSDT": {
+        "fees": 20,
+        "spread": 1,
+        "slippage": 1
+      },
+      "XAUUSD": {
+        "fees": 0,
+        "spread": 3,
+        "slippage": 2
+      }
+    }
+  },
+  "hardware": {
+    "torch": "2.7.1+cpu",
+    "xgboost": "3.0.4",
+    "device": "cpu",
+    "cuda_available": false
+  },
+  "data": {
+    "BTCUSDT": "22690c705e340ab41670899bf856ae6a0a1a019b77219222a61af30339489b28",
+    "XAUUSD": "f8d3631799bc64df4c6d4ed353c48af31add92ac20e4d5cb10167c899ae23677"
+  }
+}

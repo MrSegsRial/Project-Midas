@@ -1,0 +1,125 @@
+{
+  "asset": "XAUUSD",
+  "fold": "2024-08-01",
+  "blocks": {
+    "fit": {
+      "rows": 2420,
+      "first": "2024-02-27 17:45:00+00:00",
+      "last": "2024-04-30 19:30:00+00:00",
+      "last_label": "2024-04-30 20:45:00+00:00"
+    },
+    "validation": {
+      "rows": 1274,
+      "first": "2024-05-01 05:45:00+00:00",
+      "last": "2024-05-31 19:30:00+00:00",
+      "last_label": "2024-05-31 20:45:00+00:00"
+    },
+    "stack": {
+      "rows": 1110,
+      "first": "2024-06-03 05:45:00+00:00",
+      "last": "2024-06-28 19:30:00+00:00",
+      "last_label": "2024-06-28 20:45:00+00:00"
+    },
+    "calibration": {
+      "rows": 1273,
+      "first": "2024-07-01 05:45:00+00:00",
+      "last": "2024-07-31 19:30:00+00:00",
+      "last_label": "2024-07-31 20:45:00+00:00"
+    },
+    "test": {
+      "rows": 1232,
+      "first": "2024-08-01 05:45:00+00:00",
+      "last": "2024-08-30 19:30:00+00:00",
+      "last_label": "2024-08-30 20:45:00+00:00"
+    }
+  },
+  "benchmark": [
+    {
+      "model": "SCOUT",
+      "rounds": 60,
+      "trees": 180,
+      "seconds": 0.5438291450000179,
+      "validation_loss": 1.10331392288208
+    },
+    {
+      "model": "SCOUT",
+      "rounds": 30,
+      "trees": 90,
+      "seconds": 0.40514217200006897,
+      "validation_loss": 1.0912513732910156
+    },
+    {
+      "model": "ORACLE",
+      "width": 16,
+      "parameters": 10803,
+      "seconds": 0.32920781899997564,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.12219181060791,
+          "validation_loss": 1.1117581129074097
+        }
+      ],
+      "validation_loss": 1.1117581129074097,
+      "amp_steps": 0
+    },
+    {
+      "model": "ORACLE",
+      "width": 32,
+      "parameters": 27747,
+      "seconds": 0.49323295499993947,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.092663836479187,
+          "validation_loss": 1.0916105508804321
+        }
+      ],
+      "validation_loss": 1.0916105508804321,
+      "amp_steps": 0
+    },
+    {
+      "model": "PROPHET",
+      "width": 16,
+      "parameters": 6499,
+      "seconds": 0.7800630720000754,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.154590916633606,
+          "validation_loss": 1.1399483680725098
+        }
+      ],
+      "validation_loss": 1.1399483680725098,
+      "amp_steps": 0
+    },
+    {
+      "model": "PROPHET",
+      "width": 32,
+      "parameters": 21187,
+      "seconds": 0.8911389079999026,
+      "epochs": 1,
+      "history": [
+        {
+          "train_loss": 1.1036612868309021,
+          "validation_loss": 1.0984711647033691
+        }
+      ],
+      "validation_loss": 1.0984711647033691,
+      "amp_steps": 0
+    }
+  ],
+  "temperatures": {
+    "SCOUT": 1.883562320294036,
+    "ORACLE": 3.9999942433535334,
+    "PROPHET": 3.7342770414187507,
+    "MIDAS": 1.4062639172132494
+  },
+  "export_error": {
+    "SCOUT": 4.100469708223642e-08,
+    "ORACLE": 9.974515935429196e-09,
+    "PROPHET": 1.9600179368417514e-08,
+    "MIDAS": 4.328971736633491e-08
+  },
+  "portable_ms": 4.43649966666726
+}

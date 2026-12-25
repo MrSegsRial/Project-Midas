@@ -1,0 +1,12 @@
+BTCUSDT 144555 bytes median 3.353 ms, p95 8.027 ms per complete four-model window
+Historical feature replay only. Scores in SELL WAIT BUY order.
+SCOUT [0.11396 0.74654 0.13949]
+ORACLE [0.10111 0.78457 0.11432]
+PROPHET [0.10104 0.81941 0.07955]
+MIDAS [0.11509 0.78272 0.10219]
+XAUUSD 144159 bytes median 2.306 ms, p95 5.797 ms per complete four-model window
+Historical feature replay only. Scores in SELL WAIT BUY order.
+SCOUT [0.34184 0.2096  0.44855]
+ORACLE [0.36223 0.22664 0.41114]
+PROPHET [0.32183 0.25381 0.42436]
+MIDAS [0.34593 0.19605 0.45801]

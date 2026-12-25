@@ -1,0 +1,21 @@
+MIDAS v0.3    Operation Awakening
+
+Extract the whole ZIP before opening files. No account or GPU is required.
+
+On Windows, double-click RUN_WINDOWS.bat. Choose 1 for the main report,
+2 for the trial or 3 to time all four models with Python 3.12 and NumPy.
+
+Any modern browser can open these files directly.
+  results/walk/comparison.html      2025 forward tests
+  results/trial/comparison.html     August 2024 pilot and model sizes
+
+Click a model row and select a quarter. Try the drawdown and calibration
+tabs. Select a market to see its own forecasts and simulated trade history.
+
+The Lite download contains these two reports and CSV results, the Q4
+portable models and timing scripts. The complete release includes
+the source, raw data, audit evidence, training inputs and checkpoints.
+
+The ensemble made just two BTC trades and five gold trades in 2025.
+These research results do not establish profitability. All trading is
+simulated. No Vast.ai resources are started by this package.

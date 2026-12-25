@@ -1,0 +1,133 @@
+{
+  "BTCUSDT/2024-01-01_2024-02-01": {
+    "start": "2024-01-01 00:00:00+00:00",
+    "end": "2024-02-01 00:00:00+00:00",
+    "source": {
+      "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2024-01.zip",
+      "sha256": "40b78258091a468f8756843f207f5913eafc1d6e756c40a78711320d93fa5e75"
+    },
+    "rows": 44640,
+    "absent_minutes": 0,
+    "gap_count": 0,
+    "longest_gap_min": 0,
+    "bytes": 1708500,
+    "parquet_sha256": "a0255a7c74ff31665883027cdcf30d689e6165f3f0f641f236c2fd39eaf2705c"
+  },
+  "BTCUSDT/2024-02-01_2024-03-01": {
+    "start": "2024-02-01 00:00:00+00:00",
+    "end": "2024-03-01 00:00:00+00:00",
+    "source": {
+      "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2024-02.zip",
+      "sha256": "431132e0db8b9fe6e5c93c8e9ba3ae37dbcfa0edcdd57618b1b78ac18d14be79"
+    },
+    "rows": 41760,
+    "absent_minutes": 0,
+    "gap_count": 0,
+    "longest_gap_min": 0,
+    "bytes": 1566267,
+    "parquet_sha256": "d06931521c2fc8d7d3d6e4da34076f358ad1a50673e905eafc240406b02faf0b"
+  },
+  "BTCUSDT/2024-03-01_2024-04-01": {
+    "start": "2024-03-01 00:00:00+00:00",
+    "end": "2024-04-01 00:00:00+00:00",
+    "source": {
+      "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2024-03.zip",
+      "sha256": "a9af86295eae839f1d072643c67eed7fcc47bb1d82c12ef312d041eec9511e7b"
+    },
+    "rows": 44640,
+    "absent_minutes": 0,
+    "gap_count": 0,
+    "longest_gap_min": 0,
+    "bytes": 1765959,
+    "parquet_sha256": "d3a0d9159b8491cb59d6e7ec462b38a79f88db5fbe3b4efeb16ffbfe997b8a3a"
+  },
+  "ETHUSDT/2025-01-01_2025-01-03": {
+    "start": "2025-01-01 00:00:00+00:00",
+    "end": "2025-01-03 00:00:00+00:00",
+    "source": {
+      "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-2025-01.zip",
+      "sha256": "04ab6131e9f8ad979676b72115a8cfaf7e4f827b06f44cdf80c840d95016766d"
+    },
+    "rows": 2880,
+    "absent_minutes": 0,
+    "gap_count": 0,
+    "longest_gap_min": 0,
+    "bytes": 91610,
+    "parquet_sha256": "3d22f61bd9fd319531769f29d2e510efc26e66932dbc57d97ea1ef038575559b"
+  },
+  "EURUSD/2003-05-04_2003-05-05": {
+    "start": "2003-05-04 00:00:00+00:00",
+    "end": "2003-05-05 00:00:00+00:00",
+    "source": {
+      "provider": "Dukascopy BID",
+      "client": "dukascopy-node@1.52.0",
+      "csv_sha256": "4968d4188c53bfe7cce1b77b8f4c9a704e480495a38e0ae118f13ad1d7bec2ec"
+    },
+    "rows": 180,
+    "absent_minutes": 1260,
+    "gap_count": 1,
+    "longest_gap_min": 1260,
+    "bytes": 9592,
+    "parquet_sha256": "f0c372708724dbc296db9f0b2c80da74410647d9f473268f96edc8252a168e9c"
+  },
+  "EURUSD/2024-01-03_2024-01-04": {
+    "start": "2024-01-03 00:00:00+00:00",
+    "end": "2024-01-04 00:00:00+00:00",
+    "source": {
+      "provider": "Dukascopy BID",
+      "client": "dukascopy-node@1.52.0",
+      "csv_sha256": "305f68ddb2288f3b970ae9c697cfcd1a28556622889a235f79f850c0f7498691"
+    },
+    "rows": 1435,
+    "absent_minutes": 5,
+    "gap_count": 5,
+    "longest_gap_min": 1,
+    "bytes": 42274,
+    "parquet_sha256": "38c6fd57beba2882c338ad0ac320c1b2209c4042fc9d2f81dd92d00c8aba976f"
+  },
+  "XAUUSD/2003-05-05_2003-05-06": {
+    "start": "2003-05-05 00:00:00+00:00",
+    "end": "2003-05-06 00:00:00+00:00",
+    "source": {
+      "provider": "Dukascopy BID",
+      "client": "dukascopy-node@1.52.0",
+      "csv_sha256": "98852c08b45ff36981685d3c7237ecfd1fa9a5cb54cec54c440ab754d810cf2f"
+    },
+    "rows": 485,
+    "absent_minutes": 955,
+    "gap_count": 138,
+    "longest_gap_min": 50,
+    "bytes": 20225,
+    "parquet_sha256": "68a161963324bc5cbc24036f6b0844088b9dafb0386a132b693884de048e6f0a"
+  },
+  "XAUUSD/2024-01-03_2024-01-04": {
+    "start": "2024-01-03 00:00:00+00:00",
+    "end": "2024-01-04 00:00:00+00:00",
+    "source": {
+      "provider": "Dukascopy BID",
+      "client": "dukascopy-node@1.52.0",
+      "csv_sha256": "d935b14601fdc26e7d045aa60418e10d61f9b6a0a7149c80760f8ec46ce77a96"
+    },
+    "rows": 1380,
+    "absent_minutes": 60,
+    "gap_count": 1,
+    "longest_gap_min": 60,
+    "bytes": 43449,
+    "parquet_sha256": "fd544bac1dab04f3cc307f45fe999d8ee183523f46018d728338fb37bb46b416"
+  },
+  "XAUUSD/2024-07-09_2024-07-11": {
+    "start": "2024-07-09 00:00:00+00:00",
+    "end": "2024-07-11 00:00:00+00:00",
+    "source": {
+      "provider": "Dukascopy BID",
+      "client": "dukascopy-node@1.52.0",
+      "csv_sha256": "52cd79390bf9036b1239df4fdec7285fbf78a38b2d65d627a9ace827ae8b29d5"
+    },
+    "rows": 2760,
+    "absent_minutes": 120,
+    "gap_count": 2,
+    "longest_gap_min": 60,
+    "bytes": 79768,
+    "parquet_sha256": "29f3cf2e45f108982ab19fb0ad8afed3749a0b89844628fd9a2dfdb06e3feecb"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.2",
+  "seed": 42,
+  "base": 15,
+  "horizon": 4,
+  "delay": 1,
+  "frames": [15, 30, 60, 240],
+  "confidence": 0.55,
+  "cost_bps": {"BTCUSDT":22, "ETHUSDT":22, "EURUSD":2, "XAUUSD":5, "SYNTHETIC_TEST":12},
+  "cpu_demo": {"asset":"BTCUSDT","start":"2024-01-01","end":"2024-04-01"},
+  "max_base_rows": 120000,
+  "scout_rounds": 64,
+  "sequence": 32,
+  "model_width": 48,
+  "batch": 128,
+  "patience": 3
+}
