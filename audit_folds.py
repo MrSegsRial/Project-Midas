@@ -94,6 +94,18 @@ def pooled(path):
                 gross = t.exit_price / t.entry_price - 1
                 net = gross - 0.0022
                 day = (net + 1).groupby(t.target_end.dt.date).prod()
+                days = pd.date_range(
+                    f.index[0].normalize(), f.index[-1].normalize()
+                ).date
+                daily = day.reindex(days, fill_value=1.0).to_numpy()
+                starts = np.random.default_rng(42).integers(
+                    0, len(days), (4000, (len(days) + 6) // 7)
+                )
+                idx = ((starts[:, :, None] + np.arange(7)) % len(days)).reshape(
+                    4000, -1
+                )[:, : len(days)]
+                ci = np.percentile(daily[idx].prod(axis=1) - 1, [2.5, 97.5])
+                print("weekly bootstrap", mode, name, ci)
                 print(
                     "summary",
                     name,
