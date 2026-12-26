@@ -28,6 +28,7 @@ def prepare(db, root, asset, horizons=(1, 4, 16, 96), base=None):
         or cfg["base"] != 15
     ):
         raise ValueError("requires frozen v0.3 snapshot and 15-minute decisions")
+    tf = meta.get("base_minutes", 15)
     tech = meta["features"]
     frames = pq.ParquetFile(raw)
     df = pd.concat(
@@ -53,7 +54,7 @@ def prepare(db, root, asset, horizons=(1, 4, 16, 96), base=None):
     folds = {}
     unsupported = {}
     for h in horizons:
-        y = targets(df, 15, h, cfg["delay"])
+        y = targets(df, tf, h, cfg["delay"])
         y["ready"] = df.ready & y.target_end.notna() & (y.target_end < STOP)
         if not y.ready.any():
             unsupported[h] = "No continuous labels across required market hours"
@@ -87,7 +88,7 @@ def prepare(db, root, asset, horizons=(1, 4, 16, 96), base=None):
         "source": digest(raw),
         "economic_sha256": signature(db),
         "reaction_sha256": digest(r) if r.exists() else None,
-        "base_minutes": 15,
+        "base_minutes": tf,
         "delay": cfg["delay"],
         "reserve_from": STOP,
         "rows": len(df),

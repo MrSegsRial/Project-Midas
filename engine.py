@@ -1,5 +1,8 @@
 """Train, stack and temperature-scale a single disjoint test fold."""
 
+import os
+
+os.environ["NVIDIA_TF32_OVERRIDE"] = "0"
 import json
 import subprocess
 import time
@@ -27,23 +30,46 @@ def hardware(device):
         "device": device,
         "cuda_available": torch.cuda.is_available(),
     }
+    if device not in ("cpu", "cuda"):
+        raise ValueError("device")
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    info.update(tf32=False, fp16=False)
     if device == "cuda":
-        if not torch.cuda.is_available() or torch.cuda.device_count() != 1:
-            raise RuntimeError(
-                "Expose exactly one RTX 3090 via CUDA_VISIBLE_DEVICES. No automatic CPU fallback."
-            )
+        if not torch.cuda.is_available() or not xgb.build_info().get("USE_CUDA"):
+            raise RuntimeError("CUDA-enabled Torch and XGBoost required")
+        torch.cuda.set_device(0)
+        x = torch.ones((16, 16), device="cuda")
+        if not (x @ x == 16).all():
+            raise RuntimeError("CUDA float32 probe failed")
+        free, total = torch.cuda.mem_get_info()
         info.update(
             gpu=torch.cuda.get_device_name(0),
             cuda=torch.version.cuda,
             capability=list(torch.cuda.get_device_capability()),
+            free_MiB=free // 2**20,
+            total_MiB=total // 2**20,
         )
-        if (
-            "RTX 3090" not in info["gpu"]
-            or "3090 Ti" in info["gpu"]
-            or not xgb.build_info().get("USE_CUDA")
-        ):
-            raise RuntimeError("Expected an RTX 3090 and CUDA-enabled XGBoost")
+        try:
+            with torch.autocast("cuda", dtype=torch.float16):
+                y = x @ x
+                info["fp16"] = y.dtype == torch.float16 and bool((y == 16).all())
+        except RuntimeError as exc:
+            info["fp16_error"] = str(exc)
+        if not info["fp16"]:
+            print("FP16 unavailable, using FP32")
     return info
+
+
+def recommend(c, n, rows, free):
+    # Conservative activation estimate, not an allocator guarantee.
+    width = max(c["ORACLE"], c["PROPHET"])
+    t = c["seq"]
+    per = 4 * c["layers"] * t * (32 * width + 4 * c["heads"] * t + 2 * n)
+    fixed = rows * (n + 16) * 4 + 32 * c["layers"] * width * (12 * width + n)
+    batch = max(0, min(c["batch"], int((free * 0.65 - fixed) // per)))
+    return dict(batch=batch, estimate_MiB=round((fixed + batch * per) / 2**20, 2))
 
 
 class Progress:
@@ -169,8 +195,11 @@ def trees(c, x, y, blocks, out, tracker, rounds, bench=False):
         params = {
             "max_depth": c["depth"],
             "eta": c["tree_lr"],
-            "subsample": 0.85,
-            "colsample_bytree": 0.8,
+            "subsample": c.get("subsample", 0.85),
+            "min_child_weight": c.get("min_child_weight", 1),
+            "alpha": c.get("l1", 0),
+            "lambda": c.get("l2", 1),
+            "colsample_bytree": c.get("colsample", 0.8),
             "seed": c["seed"],
             "objective": "multi:softprob",
             "num_class": 3,
@@ -178,11 +207,22 @@ def trees(c, x, y, blocks, out, tracker, rounds, bench=False):
             "nthread": 2,
             "device": tracker.device,
         }
+        wt = c.get("_weights")
+        if "_class" in c and (
+            c.get("loss") in ("weighted", "balanced") or "penalties" in c
+        ):
+            wt = c["_class"][y[fit]] * (1 if wt is None else wt)
+        stop = c.get("tree_patience")
         m = xgb.train(
             params,
-            xgb.DMatrix(x[fit], label=y[fit], weight=c.get("_weights")),
+            xgb.DMatrix(x[fit], label=y[fit], weight=wt),
             num_boost_round=rounds,
+            verbose_eval=False,
+            evals=[(xgb.DMatrix(x[val], label=y[val]), "validation")] if stop else [],
+            early_stopping_rounds=stop,
         )
+        if stop:
+            m = m[: m.best_iteration + 1]
         if tracker.device == "cuda" and '"device":"cuda' not in m.save_config():
             raise RuntimeError("SCOUT fell back to CPU")
         pv = m.predict(xgb.DMatrix(x[val]))
@@ -190,7 +230,7 @@ def trees(c, x, y, blocks, out, tracker, rounds, bench=False):
         result = {
             "model": "SCOUT",
             "rounds": rounds,
-            "trees": 3 * rounds,
+            "trees": 3 * m.num_boosted_rounds(),
             "seconds": time.monotonic() - start,
             "validation_loss": loss,
         }
@@ -240,6 +280,21 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
     feature_names = c.get("_columns") or predictors(df)
     x = df[feature_names].to_numpy(dtype="float32")
     y = labels(df, cost(c, asset))
+    if c.get("vol_threshold", 0):
+        band = np.maximum(
+            cost(c, asset),
+            c["vol_threshold"]
+            * df.close.pct_change(fill_method=None)
+            .rolling(32)
+            .std()
+            .fillna(0)
+            .to_numpy()
+            * np.sqrt(c["horizon"]),
+        )
+        y = labels(df, band)
+    from research import sample_weights
+
+    c["_class"] = sample_weights(y, fit, c)
     for ix in (fit, stack):
         if len(np.unique(y[ix])) != 3:
             raise ValueError("Training requires all three labels in fit and stacking")
@@ -320,6 +375,11 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
     for j in sample:
         check = bundle.predict(window(test[j]))
         for name in NAMES:
+            if (
+                not np.isfinite(check[name]).all()
+                or not np.isfinite(scoring[name][j]).all()
+            ):
+                raise ValueError("nonfinite parity")
             errors[name] = max(
                 errors[name], float(np.abs(check[name] - scoring[name][j]).max())
             )
@@ -356,6 +416,15 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
                     a * raw[n][2][:, j] for a, n in zip(alpha, NAMES[:3])
                 )
         pred["disagreement"] = np.stack([raw[n][2] for n in NAMES[:3]]).std(0).mean(1)
+    if c.get("insight"):
+        from research import competitors
+
+        for name, probs in competitors(
+            c, raw, stack_input, xs, y, blocks, df, temperature
+        ).items():
+            c["_extra"].append(name)
+            for j in range(3):
+                pred[f"{name}_{j}"] = probs[:, j]
     pred["majority"] = np.bincount(y[fit]).argmax()
     write_parquet(pred, out / "predictions.parquet")
     cuts = {
@@ -372,6 +441,15 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
         "fold": left,
         "blocks": cuts,
         "benchmark": timing,
+        "class_counts": {
+            k: np.bincount(y[idx], minlength=3).tolist() for k, idx in zip(cuts, blocks)
+        },
+        "stack_coefficients": model.coef_.tolist(),
+        "stack_intercept": model.intercept_.tolist(),
+        "gain": {
+            feature_names[int(k[1:])]: v
+            for k, v in tree.get_score(importance_type="gain").items()
+        },
         "temperatures": temps,
         "export_error": errors,
         "portable_ms": latency,

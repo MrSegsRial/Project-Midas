@@ -4,8 +4,11 @@ import argparse, json, time
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import os
+
+os.environ["NVIDIA_TF32_OVERRIDE"] = "0"
 import torch
-from engine import Progress, hardware, run_fold, seal
+from engine import recommend, Progress, hardware, run_fold, seal
 from market import digest, write_json
 from study import signature, config
 from sentinel.dataset import load
@@ -40,12 +43,14 @@ def validate(c):
         raise ValueError("invalid architecture or optimizer")
 
 
-def select(df, x, blocks, seq, years=None, limit=False):
+def select(df, x, blocks, seq, years=None, limit=False, base=15):
     ok = np.isfinite(x).all(1)
     mask = pd.Series(ok, index=df.index).rolling(seq).sum().eq(
         seq
-    ) & df.index.to_series().diff(seq - 1).eq(pd.Timedelta(minutes=15 * (seq - 1)))
+    ) & df.index.to_series().diff(seq - 1).eq(pd.Timedelta(minutes=base * (seq - 1)))
     result = [b[mask.to_numpy()[b]] for b in blocks]
+    if any(not len(i) for i in result):
+        raise ValueError("no continuous sequences")
     if years:
         start = df.index[result[1][0]] - pd.DateOffset(years=years)
         if df.index.min() > start + pd.Timedelta(days=2):
@@ -109,7 +114,7 @@ def auxiliary(c, x, y, blocks, folder):
     return res
 
 
-def main():
+def main(argv=None, overrides=None):
     start = time.monotonic()
     p = argparse.ArgumentParser()
     p.add_argument("stage", type=int, choices=range(7))
@@ -122,7 +127,7 @@ def main():
     for k in ("seed", "years", "horizon", "fold"):
         p.add_argument("--" + k, type=int)
     p.add_argument("--cpu", action="store_true")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     torch.set_num_threads(2)
     if a.stage == 6:
         d = Path(a.job)
@@ -144,8 +149,6 @@ def main():
     device = "cpu" if a.cpu else "cuda"
     hw = hardware(device)
     print(hw)
-    if not a.cpu and torch.cuda.get_device_properties(0).total_memory < 22 * 2**30:
-        raise RuntimeError("Insufficient GPU memory")
     cfg = json.loads(Path(a.config or "ascension.json").read_text())
     cfg.update(
         {
@@ -154,11 +157,12 @@ def main():
             if getattr(a, k) != None
         }
     )
+    cfg.update(overrides or {})
     asset, mode, h, fold = (cfg[k] for k in ("asset", "mode", "horizon", "fold"))
     if (
         asset not in ("BTCUSDT", "ETHUSDT", "EURUSD", "XAUUSD")
         or mode not in ("sentinel", "technical", "combined")
-        or h not in (1, 4, 16, 96)
+        or h * cfg.get("base", 15) not in (15, 60, 240, 1440)
         or fold not in range(4)
     ):
         raise ValueError("invalid data selection")
@@ -174,6 +178,28 @@ def main():
     c["rounds"], c["ORACLE"], c["PROPHET"] = cfg["sizes"][size]
     if a.stage == 0 or a.cpu:
         c.update(rounds=6, ORACLE=16, PROPHET=16, epochs=1, batch=64)
+    if c.get("insight"):
+        from research import TASKS
+
+        if (
+            c["seq"] not in [8, 16, 32, 64, 96, 192, 384]
+            or c.get("match", c["seq"]) < c["seq"]
+            or c.get("position", "learned") not in ("learned", "sinusoidal", "none")
+            or c.get("cell", "lstm") not in ("lstm", "gru")
+            or c.get("loss", "standard")
+            not in ("standard", "focal", "weighted", "balanced")
+            or len(c.get("penalties", [1] * 3)) != 3
+            or min(c.get("penalties", [1])) <= 0
+            or not set(c.get("tasks", {})) <= set(TASKS)
+            or any(v <= 0 for v in c.get("tasks", {}).values())
+            or c.get("classification_weight", 1) <= 0
+            or not 0 <= c.get("attention_dropout", 0.1) < 1
+            or not 0 < c["confidence"] <= 1
+            or c.get("vol_threshold", 0) < 0
+            or c.get("gamma", 2) < 0
+        ):
+            raise ValueError("invalid Insight options")
+        c["amp"] = bool(hw["fp16"] and c["amp"])
     validate(c)
     root = Path(a.data or "runs/sentinel/training") / asset
     meta = json.loads((root / "manifest.json").read_text())
@@ -189,14 +215,38 @@ def main():
         or meta["delay"] != c["delay"]
     ):
         raise ValueError("snapshot mismatch")
-    cols = meta["modes"][mode]
+    if meta["base_minutes"] != c["base"]:
+        raise ValueError("decision timeframe mismatch")
+    cols = list(meta["modes"][mode])
     x, y, blocks = load(root, mode, h, fold)
     if len(cols) != x.shape[1] or y.index.max() >= pd.Timestamp("2026-01-01", tz="UTC"):
         raise ValueError("schema or sealed period")
-    base = pd.read_parquet(
-        snaps / "frame.parquet", columns=["close", "regime", "t15_ema9", "t15_ema50"]
+    from atlas import OHLCV, inputs
+    from research import targets, availability
+
+    tf = c["base"]
+    candles = pd.read_parquet(
+        snaps / "frame.parquet",
+        columns=OHLCV + ["regime", f"t{tf}_ema9", f"t{tf}_ema50"],
     ).reindex(y.index)
-    df = y.join(base).join(
+    if c.get("atlas") or c.get("cross"):
+        extra = inputs(candles[OHLCV], c, meta["source"])
+        extra = pd.concat(
+            [extra.fillna(0), extra.isna().add_suffix("_missing")], axis=1
+        )
+        cols += list(extra)
+        x = np.column_stack([x, extra.to_numpy("float32")])
+        del extra
+    if c.get("insight"):
+        c["memory_plan"] = recommend(
+            c, len(cols), len(x), hw.get("free_MiB", 8192) * 2**20
+        )
+        if device == "cuda" and c.get("auto_batch", True):
+            if c["memory_plan"]["batch"] < 1:
+                raise MemoryError("insufficient estimated VRAM")
+            c["batch"] = c["memory_plan"]["batch"]
+        print("Memory plan", c["memory_plan"])
+    df = y.join(candles[["close", "regime", f"t{tf}_ema9", f"t{tf}_ema50"]]).join(
         pd.DataFrame(x, index=y.index, columns=cols), rsuffix="_input"
     )
     blocks = select(
@@ -205,15 +255,18 @@ def main():
             root / "inputs.parquet", columns=meta["modes"]["technical"]
         ).to_numpy(),
         blocks,
-        c["seq"],
+        c.get("match", c["seq"]),
         a.years,
-        a.stage <= 1,
+        a.stage <= 1 or a.cpu,
+        tf,
     )
     c["costs_bps"].setdefault(
         asset, dict(c["costs_bps"]["BTCUSDT" if asset == "ETHUSDT" else "XAUUSD"])
     )
-    c["costs_bps"][asset]["financing"] = c["daily_finance_bps"] * h / 96
+    c["costs_bps"][asset]["financing"] = c["daily_finance_bps"] * h * tf / 1440
     schema = signature([meta["schema"], cols, h, c["seq"], meta["delay"]])
+    if c.get("insight"):
+        schema = signature([schema, tf, c.get("atlas_key")])
     spec = dict(
         config=c,
         device=device,
@@ -225,7 +278,26 @@ def main():
     )
     dest = Path("runs/lab") / (f"{a.stage}-{asset}-{mode}-" + signature(spec)[:14])
     dest.mkdir(parents=True, exist_ok=True)
+    if c.get("insight") and (dest / "receipt.json").exists():
+        seal(dest)
+        for filename, sha in json.loads((dest / "receipt.json").read_text()).items():
+            if digest(dest / filename) != sha:
+                raise ValueError("receipt mismatch")
+        print("Verified and skipped", dest)
+        return dest
     write_json(spec, dest / "spec.json")
+    if c.get("insight"):
+        raw = pd.read_parquet(
+            root / "inputs.parquet", columns=meta["modes"]["sentinel"]
+        )
+        write_json(availability(raw, blocks), dest / "availability.json")
+        if c.get("tasks"):
+            aux = targets(candles, y, h, c["delay"], tf)[list(c["tasks"])].to_numpy(
+                "float32"
+            )
+            if not np.isfinite(aux[np.concatenate(blocks)]).all():
+                raise ValueError("unavailable task")
+            c["_target"] = aux
     ctx = Progress(dest, device, minutes)
     ctx.start = start
     ctx.stop = start + minutes * 60
@@ -270,10 +342,24 @@ def main():
         n for n, v in zip(cols, np.ptp(x[blocks[0]], axis=0)) if not v
     ]
     write_json(report, dest / "report.json")
+    if c.get("insight"):
+        write_json(
+            {
+                f: digest(dest / f)
+                for f in (
+                    "hashes.json",
+                    "spec.json",
+                    "report.json",
+                    "availability.json",
+                )
+            },
+            dest / "receipt.json",
+        )
     ctx.event(
         "ALL", "complete", accuracy=report["models"]["MIDAS"]["metrics"]["accuracy"]
     )
     print(dest)
+    return dest
 
 
 if __name__ == "__main__":

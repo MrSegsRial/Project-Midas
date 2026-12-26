@@ -12,10 +12,14 @@ from sentinel.dataset import prepare
 from sentinel.seed import restore
 
 
-def build(asset, start, frames):
-    if 15 not in frames or not set(frames) <= set([1, 5, 15, 30, 60, 240, 1440]):
+def build(asset, start, frames, base=15):
+    if (
+        base not in (1, 5, 15, 30, 60, 240)
+        or base not in frames
+        or not set(frames) <= set([1, 5, 15, 30, 60, 240, 1440])
+    ):
         raise ValueError("frames")
-    root = Path("runs/expanded")
+    root = Path("runs/expanded" if base == 15 else f"runs/expanded-{base}")
     snap = root / "snapshots" / asset
     snap.mkdir(parents=True, exist_ok=True)
     parts = []
@@ -26,7 +30,7 @@ def build(asset, start, frames):
             continue
         minutes.append(m[["open", "high", "low"]])
         history = pd.concat([tail, m]) if tail is not None else m
-        b = bars(m, 15)
+        b = bars(m, base)
         chunk = [b, sessions(b.index)]
         for tf in frames:
             candle = (
@@ -46,13 +50,13 @@ def build(asset, start, frames):
     if not parts:
         raise ValueError("no history")
     df = pd.concat(parts).replace([np.inf, -np.inf], np.nan)
-    df["regime"] = regimes(df, 15)
+    df["regime"] = regimes(df, base)
     names = predictors(df)
     ok = df[names].notna().all(axis=1)
     df["ready"] = (
         (ok.rolling(8).sum() == 8)
         & df.regime.notna()
-        & (df.index.to_series().diff(7) == pd.Timedelta(minutes=105))
+        & (df.index.to_series().diff(7) == pd.Timedelta(minutes=7 * base))
     )
     if not df.ready.any():
         raise ValueError("No eligible windows. Check history and strict daily coverage")
@@ -61,6 +65,7 @@ def build(asset, start, frames):
     write_json(
         dict(
             features=names,
+            base_minutes=base,
             start=start,
             end="2026-01-01",
             frame_sha256=digest(snap / "frame.parquet"),
@@ -75,7 +80,13 @@ def build(asset, start, frames):
         shutil.copyfile(report, root / report.name)
     db = connect(source)
     db.execute("BEGIN")
-    prepare(db, root, asset, base=snap)
+    prepare(
+        db,
+        root,
+        asset,
+        base=snap,
+        horizons=[k // base for k in (15, 60, 240, 1440) if k % base == 0],
+    )
     db.close()
 
 
@@ -84,5 +95,6 @@ if __name__ == "__main__":
     p.add_argument("asset", choices=ASSETS)
     p.add_argument("--start", default="2003-01-01")
     p.add_argument("--frames", nargs="+", type=int, default=[15, 60, 240])
+    p.add_argument("--base", type=int, default=15)
     args = p.parse_args()
-    build(args.asset, args.start, args.frames)
+    build(args.asset, args.start, args.frames, args.base)

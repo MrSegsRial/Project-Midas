@@ -41,13 +41,30 @@ def oracle(x, w, layers=2):
         cell = hidden.copy()
         rows = []
         for inp in inputs:
+            if len(inp) == 3 * len(hidden):
+                # PyTorch GRU resets only the recurrent contribution to the candidate.
+                recurrent = param("weight_hh") @ hidden
+                bias = param("bias_hh")
+                reset, update, _ = np.split(
+                    1 / (1 + np.exp(-np.clip(inp + recurrent, -60, 60))), 3
+                )
+                candidate = np.tanh(
+                    np.split(inp - bias, 3)[2]
+                    + reset * np.split(recurrent + bias, 3)[2]
+                )
+                hidden = (1 - update) * candidate + update * hidden
+                rows.append(hidden)
+                continue
             gates = inp + param("weight_hh") @ hidden
             i, f, _, o = np.split(1 / (1 + np.exp(-np.clip(gates, -60, 60))), 4)
             cell = f * cell + i * np.tanh(np.split(gates, 4)[2])
             hidden = o * np.tanh(cell)
             rows.append(hidden)
         x = np.stack(rows)
-    return softmax(dense(x[-1], w, "head"))
+    z = x[-1]
+    if "norm.weight" in w:
+        z = (z - z.mean()) / np.sqrt(z.var() + 1e-5) * w["norm.weight"] + w["norm.bias"]
+    return softmax(dense(z, w, "head"))
 
 
 def prophet(x, w, layers=2, count=4):
@@ -86,6 +103,12 @@ class Bundle:
     def __init__(self, path):
         path = Path(path)
         self.meta = json.loads((path / "model.json").read_text())
+        if self.meta.get("order", list(("SELL", "WAIT", "BUY"))) != [
+            "SELL",
+            "WAIT",
+            "BUY",
+        ]:
+            raise ValueError("invalid class order")
         self.tree = json.loads((path / "scout-lite.json").read_text())
         with np.load(path / "weights.npz", allow_pickle=False) as weights:
             self.weights = {k: weights[k] for k in weights.files}
@@ -103,7 +126,10 @@ class Bundle:
             list(features) != self.meta["features"]
             or schema != self.meta.get("schema", "v0.3")
             or len(times) != self.meta["seq"]
-            or not np.all(np.diff(np.array(times, dtype="int64")) == 900)
+            or not np.all(
+                np.diff(np.array(times, dtype="int64"))
+                == 60 * self.meta.get("base", 15)
+            )
         ):
             raise ValueError("schema or decision continuity mismatch")
         return self.predict(window)

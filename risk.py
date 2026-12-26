@@ -150,6 +150,7 @@ def evaluate(frame, minute, c, symbol):
         "samples": len(frame),
         "start": str(frame.index.min()),
         "end": str(frame.index.max()),
+        "always_wait": float((y == 1).mean()),
         "majority": float((frame.majority == y).mean()),
         "days": [
             str(d.date())
@@ -192,14 +193,50 @@ def evaluate(frame, minute, c, symbol):
                 win_rate=float(np.mean([r["net"] > 0 for r in ledger]))
                 if ledger
                 else None,
-                holding_minutes=c["horizon"] * 15 if ledger else None,
+                holding_minutes=c["horizon"] * c.get("base", 15) if ledger else None,
                 turnover=2 * len(ledger),
                 exposure=len(ledger)
                 * c["horizon"]
-                * 900
+                * (60 * c.get("base", 15))
                 / (frame.target_end.max() - frame.index.min()).total_seconds(),
             )
+            nets = np.array([t["net"] for t in ledger])
+            if len(nets):
+                days = pd.Series(nets, index=[t["exit"][:10] for t in ledger])
+                d = (days + 1).groupby(level=0).prod()
+                sim.update(
+                    active_utc_days=len(d),
+                    excluding_best_trade=float(
+                        np.delete(nets + 1, nets.argmax()).prod() - 1
+                    ),
+                    excluding_best_day=float(d.drop(d.idxmax()).prod() - 1),
+                    average_win=float(nets[nets > 0].mean())
+                    if (nets > 0).any()
+                    else None,
+                    average_loss=float(nets[nets < 0].mean())
+                    if (nets < 0).any()
+                    else None,
+                )
             hit = pred == y
+            directional = act != 0
+            measures.update(
+                argmax_counts=np.bincount(pred, minlength=3).tolist(),
+                accepted_counts=np.bincount(pred[conf >= cutoff], minlength=3).tolist(),
+                directional_coverage=float(directional.mean()),
+                both_sides_sign_accuracy=float(
+                    (
+                        np.sign(frame.target_return.to_numpy()[directional])
+                        == act[directional]
+                    ).mean()
+                )
+                if directional.any()
+                else None,
+                macro_f1=float(
+                    f1_score(
+                        y, pred, labels=[0, 1, 2], average="macro", zero_division=0
+                    )
+                ),
+            )
             blocks = np.array(
                 [x.mean() for x in np.array_split(hit, max(1, len(hit) // 96))]
             )

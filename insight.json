@@ -1,0 +1,20 @@
+{
+  "budget_usd": 10.0,
+  "hourly_usd": null,
+  "prior_usd": 0.0,
+  "minutes": 15,
+  "options": {},
+  "monthly_retraining": {"enabled": false, "review_only": true},
+  "stages": {
+    "0": {"check": {}, "integration": {"atlas":["structure","zones","liquidity","trend","action","statistics","alignment"],"tasks":{"positive":0.1,"negative":0.1,"return":0.1,"magnitude":0.1,"volatility":0.1,"mae":0.1,"mfe":0.1,"q10":0.05,"q90":0.05},"loss":"focal","directional":true,"ensembles":true,"position":"sinusoidal","cell":"gru","oracle_norm":true,"tree_patience":2,"seq":32}},
+    "1": {"technical":{"mode":"technical"},"sentinel":{"mode":"sentinel"},"combined":{},"medium-technical":{"mode":"technical","size":"medium"},"medium-combined":{"size":"medium"}},
+    "2": {"8":{"match":96},"32":{"seq":32,"match":96},"64":{"seq":64,"match":96},"96":{"seq":96,"match":96}},
+    "3": {"standard":{},"weighted":{"loss":"weighted"},"balanced":{"loss":"balanced"},"focal":{"loss":"focal"},"binary":{"directional":true},"volatility":{"vol_threshold":0.75},"multitask":{"tasks":{"positive":0.1,"negative":0.1,"return":0.1,"magnitude":0.1,"volatility":0.1,"mae":0.1,"mfe":0.1,"q10":0.05,"q90":0.05}}},
+    "4": {"control":{},"structure":{"atlas":["structure"]},"zones":{"atlas":["zones"]},"liquidity":{"atlas":["liquidity"]},"action":{"atlas":["action"]},"trend":{"atlas":["trend"]},"statistics":{"atlas":["statistics"]},"alignment":{"atlas":["alignment"]}},
+    "5": {"technical":{"mode":"technical"},"sentinel":{"mode":"sentinel"},"combined":{},"cross":{"cross":{"ETHUSDT":{"path":"runs/feeds/ETHUSDT.csv","ttl":14}}}},
+    "6": {"reference":{},"gru":{"cell":"gru","oracle_norm":true},"sine":{"position":"sinusoidal"},"regularized":{"tree_patience":10,"l1":0.1,"l2":2,"min_child_weight":5,"attention_dropout":0.2}},
+    "7": {"compare":{"ensembles":true}},
+    "8": {"walk":{"ensembles":true},"recent":{"half_life":365,"ensembles":true}},
+    "9": {"verify":{}}
+  }
+}

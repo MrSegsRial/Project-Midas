@@ -10,22 +10,35 @@ from market import atomic
 
 
 class Oracle(nn.Module):
-    def __init__(self, n, w, seq, layers=2, heads=4, dropout=0.1):
+    def __init__(self, n, w, seq, layers=2, heads=4, dropout=0.1, cfg=None):
         super().__init__()
-        self.lstm = nn.LSTM(
+        cfg = cfg or {}
+        self.norm = nn.LayerNorm(w) if cfg.get("oracle_norm") else nn.Identity()
+        self.lstm = (nn.GRU if cfg.get("cell") == "gru" else nn.LSTM)(
             n, w, layers, batch_first=True, dropout=dropout if layers > 1 else 0
         )
         self.head = nn.Linear(w, 3)
 
-    def forward(self, z):
-        return self.head(self.lstm(z)[0][:, -1])
+        self.aux = nn.Linear(w, len(cfg["tasks"])) if cfg.get("tasks") else None
+
+    def forward(self, z, extra=False):
+        v = self.norm(self.lstm(z)[0][:, -1])
+        return (self.head(v), self.aux(v)) if extra else self.head(v)
 
 
 class Prophet(nn.Module):
-    def __init__(self, n, w, seq, layers=2, heads=4, dropout=0.1):
+    def __init__(self, n, w, seq, layers=2, heads=4, dropout=0.1, cfg=None):
         super().__init__()
         self.proj = nn.Linear(n, w)
-        self.pos = nn.Parameter(torch.zeros(1, seq, w))
+        cfg = cfg or {}
+        pos = torch.zeros(1, seq, w)
+        if cfg.get("position") == "sinusoidal":
+            angle = torch.arange(seq)[:, None] * 10000 ** (-torch.arange(0, w, 2) / w)
+            pos[0, :, 0::2] = angle.sin()
+            pos[0, :, 1::2] = angle.cos()[:, : w // 2]
+        self.pos = nn.Parameter(
+            pos, requires_grad=cfg.get("position", "learned") == "learned"
+        )
         self.enc = nn.TransformerEncoder(
             nn.TransformerEncoderLayer(
                 w, heads, w * 2, dropout=dropout, batch_first=True
@@ -34,8 +47,13 @@ class Prophet(nn.Module):
         )
         self.head = nn.Linear(w, 3)
 
-    def forward(self, z):
-        return self.head(self.enc(self.proj(z) + self.pos)[:, -1])
+        for layer in self.enc.layers:
+            layer.self_attn.dropout = cfg.get("attention_dropout", dropout)
+        self.aux = nn.Linear(w, len(cfg["tasks"])) if cfg.get("tasks") else None
+
+    def forward(self, z, extra=False):
+        v = self.enc(self.proj(z) + self.pos)[:, -1]
+        return (self.head(v), self.aux(v)) if extra else self.head(v)
 
 
 def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False):
@@ -50,6 +68,7 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
         c.get("layers", 2),
         c.get("heads", 4),
         c.get("dropout", 0.1),
+        c,
     ).to(device)
     tracker.event(
         name,
@@ -73,19 +92,34 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
     if "_weights" in c:
         weight[fit] = torch.as_tensor(c["_weights"], device=device, dtype=torch.float32)
 
+    tasks = c.get("tasks", {})
+    target = (
+        torch.as_tensor(c["_target"], dtype=torch.float32, device=device)
+        if tasks
+        else None
+    )
+    cls = torch.as_tensor(
+        c.get("_class", [1, 1, 1]), device=device, dtype=torch.float32
+    )
+
     def batches(ids, shuffle=False):
         a = torch.as_tensor(ids, device=device)
         if shuffle:
-            a = a[torch.randperm(len(a), device=device)]
+            if c.get("loss") == "balanced":
+                a = a[torch.multinomial(cls[truth[a]], len(a), replacement=True)]
+            else:
+                a = a[torch.randperm(len(a), device=device)]
         for idx in a.split(batch):
             tracker.check()
-            yield inputs[idx[:, None] + offsets], truth[idx], weight[idx]
+            yield inputs[idx[:, None] + offsets], truth[idx], weight[idx], idx
 
     @torch.inference_mode()
     def predict(idx):
         model.eval()
         return (
-            torch.cat([model(a).softmax(1) for a, _, _ in batches(idx)]).cpu().numpy()
+            torch.cat([model(a).softmax(1) for a, _, _, _ in batches(idx)])
+            .cpu()
+            .numpy()
         )
 
     tag = f"{name}-{width}"
@@ -112,7 +146,7 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
         history = state["history"]
         amp_steps = state["amp_steps"]
         torch.set_rng_state(state["rng"])
-        if amp:
+        if device == "cuda" and state.get("gpu_rng") is not None:
             torch.cuda.set_rng_state(state["gpu_rng"])
         tracker.event(tag, "restored", checkpoint=path.name, epoch=done)
     for ep in range(done, epochs):
@@ -122,13 +156,33 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
         start = time.monotonic()
         losses = []
         steps = (len(fit) + batch - 1) // batch
-        for i, (a, b, wt) in enumerate(batches(fit, True), 1):
+        for i, (a, b, wt, idx) in enumerate(batches(fit, True), 1):
             opt.zero_grad(set_to_none=True)
             with torch.autocast(device_type=device, dtype=torch.float16, enabled=amp):
-                logits = model(a)
-                loss = (
-                    nn.functional.cross_entropy(logits, b, reduction="none") * wt
-                ).mean()
+                if tasks:
+                    logits, aux = model(a, True)
+                else:
+                    logits = model(a)
+                ce = nn.functional.cross_entropy(logits, b, reduction="none")
+                if c.get("loss") == "focal":
+                    ce = ce * (1 - torch.exp(-ce)) ** c.get("gamma", 2.0)
+                if c.get("loss") != "balanced":
+                    ce = ce * cls[b]
+                loss = ce * c.get("classification_weight", 1.0)
+                for j, (task, factor) in enumerate(tasks.items()):
+                    v = aux[:, j].float()
+                    actual = target[idx, j]
+                    if task in ("positive", "negative"):
+                        term = nn.functional.binary_cross_entropy_with_logits(
+                            v, actual, reduction="none"
+                        )
+                    elif task in ("q10", "q90"):
+                        q = 0.1 if task == "q10" else 0.9
+                        term = torch.maximum(q * (actual - v), (q - 1) * (actual - v))
+                    else:
+                        term = nn.functional.smooth_l1_loss(v, actual, reduction="none")
+                    loss = loss + factor * term
+                loss = (loss * wt).mean()
             if not torch.isfinite(loss):
                 raise ValueError("Nonfinite loss")
             if amp and logits.dtype != torch.float16:
@@ -180,7 +234,7 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
             "seconds": seconds,
             "history": history,
             "rng": torch.get_rng_state(),
-            "gpu_rng": torch.cuda.get_rng_state() if amp else None,
+            "gpu_rng": torch.cuda.get_rng_state() if device == "cuda" else None,
         }
         atomic(path, lambda p, state=state: torch.save(state, p))
         tracker.event(
@@ -206,6 +260,20 @@ def sequence(name, c, x, y, blocks, width, epochs, out, tracker, benchmark=False
         "validation_loss": best,
         "amp_steps": amp_steps,
     }
+    if tasks:
+        model.eval()
+        with torch.inference_mode():
+            pred = torch.cat([model(a, True)[1] for a, _, _, _ in batches(test)])
+            for j, t in enumerate(tasks):
+                if t in ("positive", "negative"):
+                    pred[:, j] = pred[:, j].sigmoid()
+            report["auxiliary_mae"] = dict(
+                zip(tasks, (pred - target[test]).abs().mean(0).tolist())
+            )
+            np.savez_compressed(
+                out / (name + "-heads.npz"), **dict(zip(tasks, pred.cpu().numpy().T))
+            )
+    report["validation_deteriorated"] = history[-1]["validation_loss"] > best
     if benchmark:
         return report
     return (
