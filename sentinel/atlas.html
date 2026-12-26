@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>MIDAS · ATLAS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #efc171;
+      --muted: #9babb5;
+      --border: #303b41;
+      --panel: #181f23;
+      --green: #57cbb6;
+      --red: #ff8980;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0e1215;
+      color: #eff3f3;
+      font: 14px/1.5 system-ui;
+    }
+    main,
+    nav {
+      max-width: 1430px;
+      margin: auto;
+      padding: 0 3%;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+    }
+    nav,
+    .row,
+    .line,
+    .tools {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    nav {
+      height: 61px;
+      gap: 24px;
+    }
+    a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    a:hover,
+    b,
+    .gold {
+      color: var(--gold);
+    }
+    nav b {
+      letter-spacing: 4px;
+      font-size: 17px;
+    }
+    .tag {
+      background: #efc17120;
+      color: var(--gold);
+      padding: 7px 13px;
+      border-radius: 6px;
+    }
+    small,
+    .label {
+      color: var(--muted);
+      font: 11px/1.6 system-ui;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .push {
+      margin-left: auto;
+    }
+    .line {
+      justify-content: space-between;
+    }
+    .row {
+      margin: 20px 0 16px;
+    }
+    h1 {
+      letter-spacing: -1px;
+      font-size: 27px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 16px;
+      min-width: 0;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 2.55fr) minmax(300px, 1fr);
+      gap: 14px;
+    }
+    button,
+    select {
+      border: 1px solid #40505a;
+      background: #202a30;
+      border-radius: 5px;
+      font: inherit;
+      color: inherit;
+      padding: 6px 11px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    button:hover,
+    button.active {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+    .tools {
+      gap: 6px;
+      font-size: 12px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 445px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .soft {
+      color: var(--muted);
+    }
+    .mono,
+    td,
+    .num {
+      font:
+        12px/1.7 ui-monospace,
+        Consolas,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input {
+      accent-color: var(--gold);
+    }
+    #slider {
+      flex: 1;
+      min-width: 40px;
+    }
+    #ohlc {
+      min-height: 25px;
+      padding-top: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 13px 0;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    details {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    #summary {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .bar {
+      height: 5px;
+      display: flex;
+      gap: 2px;
+      margin-top: 4px;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    hr {
+      height: 1px;
+      border: 0;
+      background: var(--border);
+      margin: 17px 0;
+    }
+    #inspect {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    label {
+      font-size: 12px;
+      color: #d0d9df;
+    }
+    footer {
+      margin: 14px 0 30px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    #hint {
+      font-size: 12px;
+      margin: 6px 0;
+    }
+    @media (max-width: 940px) {
+      article {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        gap: 10px;
+        height: auto;
+        padding: 12px;
+      }
+      canvas {
+        height: 360px;
+      }
+      .push {
+        margin-left: 0;
+      }
+      #jobs {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <b>◈ MIDAS</b><a href="/">SENTINEL</a><a href="/lab">Training Lab</a
+      ><span class="tag">ATLAS</span
+      ><small class="push">Offline · Historical replay</small>
+    </nav>
+  </header>
+  <main>
+    <div class="row">
+      <div>
+        <h1 id="title">Market structure</h1>
+        <small id="stamp">Historical candles · UTC</small>
+      </div>
+      <select class="push" id="jobs" aria-label="Replay job"></select>
+    </div>
+    <article>
+      <section>
+        <div class="line">
+          <div id="frames" class="tools"></div>
+          <div class="tools">
+            <button id="minus" aria-label="Zoom out">−</button
+            ><button id="plus" aria-label="Zoom in">+</button
+            ><button id="reset">Reset</button>
+          </div>
+        </div>
+        <div id="summary"></div>
+        <hr style="margin: 12px 0" />
+        <div class="tools" id="layers"></div>
+        <div id="ohlc" class="mono soft"></div>
+        <canvas
+          id="plot"
+          aria-label="Historical prices, volume and realized volatility"
+        ></canvas>
+        <div class="tools">
+          <button id="play">▶ Play</button
+          ><button id="back" aria-label="Previous candle">‹</button
+          ><input
+            type="range"
+            id="slider"
+            min="1"
+            aria-label="Replay timestamp"
+          /><button id="next" aria-label="Next candle">›</button
+          ><span id="count" class="mono"></span>
+        </div>
+        <div id="hint" class="soft">
+          Hover to inspect · Drag to pan · Scroll to zoom
+        </div>
+      </section>
+      <section>
+        <div class="line">
+          <h2>Model intelligence</h2>
+          <small class="gold">Simulated</small>
+        </div>
+        <hr />
+        <div id="model"></div>
+        <hr />
+        <div id="gain"></div>
+        <hr />
+        <div id="info" class="soft mono"></div>
+      </section>
+    </article>
+    <section style="margin-top: 14px">
+      <div class="line">
+        <h2>Feature inspector</h2>
+        <span class="soft mono" id="selected"></span>
+      </div>
+      <div id="inspect"></div>
+    </section>
+    <footer>
+      Closed candles only. Pivot labels appear on confirmation. Shaded zones and
+      sweeps are OHLC proxies. Gaps in the time axis are compressed. Model
+      accuracy uses the full historical evaluation block. No live prices or
+      orders.
+    </footer>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      C = $("plot"),
+      ctx = C.getContext("2d"),
+      S = $("slider"),
+      gold = "#efc171",
+      up = "#57cbb6",
+      down = "#ff8980",
+      gray = "#98abb6",
+      pct = (x) => (100 * x).toFixed(1) + "%",
+      fmt = (x) => (x == null ? "—" : Number(x.toPrecision(5)).toString()),
+      date = (t) =>
+        new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") +
+        " UTC",
+      tfName = (k) => (k == 1440 ? "1D" : k >= 60 ? k / 60 + "h" : k + "m"),
+      escapeText = (s) => String(s).replace(/[&<>"']/g, "");
+    let D,
+      frames,
+      rows,
+      tf,
+      end,
+      width = 76,
+      index,
+      timer,
+      drag,
+      enabled = {};
+    for (let k of [
+      "Swings",
+      "Breaks",
+      "Zones",
+      "Trend",
+      "Gaps",
+      "Sweeps",
+      "Events",
+    ]) {
+      let label = document.createElement("label"),
+        box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = enabled[k] = !["Gaps", "Sweeps"].includes(k);
+      box.onchange = () => {
+        enabled[k] = box.checked;
+        draw();
+      };
+      label.append(box, k);
+      $("layers").append(label);
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $("play").textContent = "▶ Play";
+    }
+    function move(n) {
+      end = Math.max(1, Math.min(rows.length, n));
+      S.value = end;
+      index = end - 1;
+      draw();
+    }
+    function choose(k) {
+      stop();
+      tf = k;
+      rows = frames[k];
+      S.max = rows.length;
+      for (let b of $("frames").children)
+        b.className = b.dataset.k == k ? "active" : "";
+      move(rows.length);
+    }
+    async function load() {
+      D = await (
+        await fetch("/atlas.json?job=" + encodeURIComponent($("jobs").value))
+      ).json();
+      frames = {};
+      $("frames").replaceChildren();
+      for (let [k, v] of Object.entries(D.frames)) {
+        frames[k] = v.data.map((row) =>
+          Object.fromEntries(v.columns.map((key, i) => [key, row[i]])),
+        );
+        let btn = document.createElement("button");
+        btn.textContent = tfName(k);
+        btn.dataset.k = k;
+        btn.onclick = () => choose(k);
+        $("frames").append(btn);
+      }
+      $("title").textContent = D.asset + " / ATLAS";
+      $("gain").innerHTML =
+        "<small>SCOUT · Training gain</small>" +
+        D.gain
+          .map(
+            ([k, v]) =>
+              '<div class="line mono"><span>' +
+              escapeText(k) +
+              "</span><span>" +
+              fmt(v) +
+              "</span></div>",
+          )
+          .join("") +
+        "<div id=hint class=soft>Average split gain across training trees</div>";
+      $("info").textContent =
+        "MIDAS v" +
+        D.version +
+        " · Run " +
+        D.date +
+        " · Data through " +
+        date(frames[D.base].at(-1).t);
+      choose(String(D.base));
+    }
+    function explain(r) {
+      const forecasts = D.forecasts[r.t],
+        names = Object.keys(D.models);
+      $("selected").textContent = date(r.t);
+      $("ohlc").textContent =
+        date(r.t) +
+        "   O " +
+        r.open +
+        "   H " +
+        r.high +
+        "   L " +
+        r.low +
+        "   C " +
+        r.close +
+        (r.events ? "  · " + r.events : "");
+      $("summary").innerHTML = Object.entries(frames)
+        .map(([k, v]) => {
+          let bar = v.findLast((a) => a.t <= r.t && r.t - a.t < k * 60),
+            s = bar?.structure_i_trend;
+          return (
+            "<span class=mono>" +
+            tfName(k) +
+            ' <span style="color:' +
+            (s > 0 ? up : s < 0 ? down : gray) +
+            '">' +
+            (s == null ? "—" : s > 0 ? "↗ Up" : s < 0 ? "↘ Down" : "Flat") +
+            "</span></span>"
+          );
+        })
+        .join("");
+      $("inspect").innerHTML = Object.entries(r)
+        .filter(([k]) => !["t", "events"].includes(k))
+        .map(
+          ([k, v]) =>
+            "<div><small>" +
+            escapeText(k).replaceAll("_", " ") +
+            "</small><div class=mono>" +
+            fmt(v) +
+            "</div></div>",
+        )
+        .join("");
+      const m = forecasts?.[3],
+        top = m && Math.max(...m);
+      let text = m
+        ? "<small>MIDAS · " +
+          tfName(D.base) +
+          " decision</small><div class=line><h1>" +
+          (top < D.cut ? "Abstain" : ["SELL", "WAIT", "BUY"][m.indexOf(top)]) +
+          "</h1><b>" +
+          pct(top) +
+          "</b></div>"
+        : "<p class=soft>No saved decision at this close.</p>";
+      text +=
+        "<table><tr><th>Model</th><th>Sell</th><th>Wait</th><th>Buy</th><th>Acc.</th></tr>" +
+        names
+          .map(
+            (n, i) =>
+              "<tr><td>" +
+              escapeText(n) +
+              "</td>" +
+              (forecasts
+                ? forecasts[i].map((p) => "<td>" + pct(p) + "</td>").join("")
+                : "<td colspan=3>—</td>") +
+              "<td>" +
+              pct(D.models[n]) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table>";
+      if (m) {
+        const diff = m.map((_, j) => {
+          const scores = forecasts.slice(0, 3).map((v) => v[j]);
+          return Math.max(...scores) - Math.min(...scores);
+        });
+        text +=
+          "<div class=bar>" +
+          m
+            .map(
+              (p, j) =>
+                '<div style="width:' +
+                pct(p) +
+                ";background:" +
+                [down, gray, up][j] +
+                '"></div>',
+            )
+            .join("") +
+          "</div><p class=soft>Cutoff " +
+          pct(D.cut) +
+          " · 1 − top score " +
+          pct(1 - top) +
+          "</p><div class=line>Largest model spread <b>" +
+          pct(Math.max(...diff)) +
+          "</b></div>";
+      }
+      $("model").innerHTML = text;
+    }
+    function draw() {
+      if (!rows) return;
+      let W = C.clientWidth,
+        H = C.clientHeight,
+        dpr = Math.min(devicePixelRatio, 2);
+      C.width = W * dpr;
+      C.height = H * dpr;
+      ctx.scale(dpr, dpr);
+      let start = Math.max(0, end - width),
+        v = rows.slice(start, end),
+        dx = (W - 68) / v.length,
+        lo = Math.min(...v.map((r) => r.low)),
+        hi = Math.max(...v.map((r) => r.high)),
+        span = hi - lo || 1,
+        y = (p) => 25 + ((hi - p) / span) * (H - 175),
+        x = (i) => (i + 0.5) * dx;
+      function line(x, y, a, b, c) {
+        ctx.strokeStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(a, b);
+        ctx.stroke();
+      }
+      function label(t, x, y, c = gray) {
+        ctx.fillStyle = c;
+        ctx.font = "10px monospace";
+        ctx.fillText(t, x, y);
+      }
+      function rect(x, y, w, h, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x, y, w, h);
+      }
+      for (let j = 0; j <= 5; j++) {
+        let p = lo + (span * j) / 5;
+        line(0, y(p), W - 65, y(p), "#2a3439");
+        label(p.toFixed(2), W - 62, y(p) + 4);
+      }
+      let maxV = Math.max(1, ...v.map((r) => r.volume)),
+        maxR = Math.max(1e-8, ...v.map((r) => r.statistics_vol));
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W - 67, H - 122);
+      ctx.clip();
+      v.forEach((r, i) => {
+        let X = x(i),
+          color = r.close >= r.open ? up : down;
+        if (enabled.Zones)
+          for (let side of ["high", "low"]) {
+            let price = r["zones_" + side + "_level"],
+              w = r.zones_high_width;
+            if (price != null && w)
+              rect(
+                X - dx / 2,
+                y(price + w),
+                dx + 1,
+                y(price - w) - y(price + w),
+                side == "low" ? "#57cbb622" : "#ff898022",
+              );
+          }
+        if (enabled.Gaps)
+          for (let [direction, sgn] of [
+            ["bull", 1],
+            ["bear", -1],
+          ]) {
+            let e = r["liquidity_" + direction + "_edge"],
+              rem = r["liquidity_" + direction + "_remaining"];
+            if (rem > 0)
+              rect(
+                X - dx / 2,
+                y(e),
+                dx + 1,
+                y(e + sgn * rem * r.zones_high_width * 4) - y(e),
+                "#b296f456",
+              );
+          }
+        if (enabled.Events && r.events) {
+          line(X, 10, X, H - 128, gold);
+          label("◆ " + r.events, X + 4, 12, gold);
+        }
+        if (enabled.Trend && i && v[i - 1].trend_line && r.trend_line)
+          line(X - dx, y(v[i - 1].trend_line), X, y(r.trend_line), gold);
+        line(X, y(r.low), X, y(r.high), color);
+        rect(
+          X - dx * 0.32,
+          y(Math.max(r.open, r.close)),
+          Math.max(1, dx * 0.64),
+          Math.max(1, Math.abs(y(r.close) - y(r.open))),
+          color,
+        );
+        if (enabled.Swings && dx > 4) {
+          for (let [s, k] of [
+            ["high", -1],
+            ["low", 1],
+          ]) {
+            let price = r["structure_i_" + s];
+            if (price != null) {
+              let tag =
+                s == "high"
+                  ? r.structure_i_hh
+                    ? "HH"
+                    : r.structure_i_lh
+                      ? "LH"
+                      : "H"
+                  : r.structure_i_hl
+                    ? "HL"
+                    : r.structure_i_ll
+                      ? "LL"
+                      : "L";
+              label(tag, X - 6, y(price) + k * 9 + 4, k < 0 ? down : up);
+              rect(X - 1.5, y(price) - 1.5, 3, 3, gold);
+            }
+          }
+        }
+        if (enabled.Breaks && (r.structure_i_choch || r.structure_i_bos))
+          label(
+            r.structure_i_choch ? "CHoCH" : "BOS",
+            X - 6,
+            y(r.close) +
+              ((r.structure_i_choch || r.structure_i_bos) > 0 ? -18 : 23),
+            gold,
+          );
+        if (enabled.Sweeps && (r.liquidity_high_sweep || r.liquidity_low_sweep))
+          label("◆", X - 3, y(r.close), "#c9a4ff");
+      });
+      ctx.restore();
+      v.forEach((r, i) => {
+        let X = x(i);
+        rect(
+          X - dx * 0.35,
+          H - 74,
+          dx * 0.7,
+          (-32 * r.volume) / maxV,
+          r.close >= r.open ? "#348477" : "#995453",
+        );
+        if (i && r.statistics_vol != null && v[i - 1].statistics_vol != null)
+          line(
+            X - dx,
+            H - 23 - (33 * v[i - 1].statistics_vol) / maxR,
+            X,
+            H - 23 - (33 * r.statistics_vol) / maxR,
+            "#bd9fef",
+          );
+        if (i % Math.max(1, Math.ceil(90 / dx)) === 0)
+          label(date(r.t).slice(5, 16), X, H - 5);
+      });
+      label("Volume", 0, H - 109);
+      label("Volatility", 0, H - 58);
+      line(x(index - start), 12, x(index - start), H - 18, "#bac6cb75");
+      $("count").textContent = end + " / " + rows.length;
+      explain(rows[index]);
+    }
+    function zoom(f) {
+      width = Math.max(16, Math.min(240, Math.round(width * f)));
+      move(end);
+    }
+    C.onpointerdown = (e) => {
+      drag = [e.clientX, end];
+      C.setPointerCapture(e.pointerId);
+    };
+    C.onpointerup = C.onpointercancel = () => (drag = null);
+    C.onpointermove = (e) => {
+      if (!rows) return;
+      let dx = (C.clientWidth - 68) / Math.min(end, width);
+      if (drag) move(drag[1] - Math.round((e.clientX - drag[0]) / dx));
+      else {
+        index = Math.min(
+          end - 1,
+          Math.max(0, end - width) + Math.max(0, Math.floor(e.offsetX / dx)),
+        );
+        draw();
+      }
+    };
+    C.onwheel = (e) => {
+      e.preventDefault();
+      zoom(e.deltaY > 0 ? 1.2 : 0.8);
+    };
+    $("plus").onclick = () => zoom(0.8);
+    $("minus").onclick = () => zoom(1.2);
+    $("reset").onclick = () => {
+      stop();
+      width = 76;
+      move(rows.length);
+    };
+    S.oninput = () => move(+S.value);
+    $("back").onclick = () => move(end - 1);
+    $("next").onclick = () => move(end + 1);
+    $("play").onclick = () => {
+      if (timer) return stop();
+      if (end === rows.length) move(Math.max(1, end - 100));
+      $("play").textContent = "Ⅱ Pause";
+      timer = setInterval(() => {
+        move(end + 1);
+        if (end === rows.length) stop();
+      }, 450);
+    };
+    window.onresize = draw;
+    async function init() {
+      let jobs = await (await fetch("/atlas.json")).json();
+      if (!jobs.length) {
+        $("title").textContent = "Import a replay in Training Lab";
+        return;
+      }
+      for (let key of jobs) $("jobs").add(new Option(key, key));
+      $("jobs").onchange = load;
+      await load();
+    }
+    init();
+  </script>
+</html>

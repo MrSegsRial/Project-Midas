@@ -181,7 +181,22 @@ def serve(root, port=8765, show=False, active=False):
             ):
                 return self.send_error(403)
             mime = "text/html"
-            if url.path == "/lab.json":
+            if url.path == "/atlas":
+                body = Path(__file__).with_name("atlas.html").read_bytes()
+            elif url.path == "/atlas.json":
+                mime = "application/json"
+                jobs = {
+                    p.parent.name: p
+                    for p in Path("runs/lab").glob("*/atlas.json")
+                    if p.stat().st_size < 8 * 1024**2
+                }
+                key = parse_qs(url.query).get("job", [""])[0]
+                body = (
+                    jobs[key].read_bytes()
+                    if key in jobs
+                    else json.dumps(sorted(jobs)).encode()
+                )
+            elif url.path == "/lab.json":
                 from lab import listing
 
                 mime = "application/json"

@@ -82,6 +82,9 @@ def transfer(src):
             "bundle/scout-lite.json",
         ]:
             shutil.copyfile(job / p, target / p)
+        for name in ("atlas.json", "availability.json"):
+            if (job / name).is_file():
+                shutil.copyfile(job / name, target / name)
         verify(target)
 
 
@@ -94,7 +97,8 @@ def observe(job, features, window, times, schema):
     p = b.named(features, window, times, schema)
     row = dict(
         decision=int(times[-1]),
-        due=int(times[-1]) + 900 * (b.meta["delay"] + b.meta["horizon"]),
+        due=int(times[-1])
+        + b.meta.get("base", 15) * 60 * (b.meta["delay"] + b.meta["horizon"]),
         scores={k: v.tolist() for k, v in p.items()},
         shift=float(
             np.mean(
