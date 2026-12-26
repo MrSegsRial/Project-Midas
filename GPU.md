@@ -1,3 +1,84 @@
+# v0.7 · Linux upgrade and first campaign
+
+The preserved instance was left untouched. These instructions are for a future user-authorized session. A stopped machine can still incur storage charges. Check the actual total rate and remaining balance independently. This software cannot start or stop provider billing.
+
+## Reuse an existing installation
+
+In an existing Linux terminal, use the location of the **original extracted v0.6 GPU folder** as OLD. The example assumes the earlier default layout. Keep this shell active. Choose a new clean directory if Evolution already exists.
+
+~~~bash
+set -e
+cd /workspace
+OLD=/workspace/MIDAS06-GPU
+test -f "$OLD/runs/sentinel/training/BTCUSDT/manifest.json"
+test ! -e MIDAS07-GPU
+URL=https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.7
+curl -fSL --retry 3 "$URL/MIDAS_v0.7_GPU.zip" -o MIDAS_v0.7_GPU.zip
+curl -fSL --retry 3 "$URL/MIDAS_v0.7_SHA256.txt" -o MIDAS_v0.7_SHA256.txt
+grep 'MIDAS_v0.7_GPU.zip$' MIDAS_v0.7_SHA256.txt | sha256sum -c -
+unzip -tq MIDAS_v0.7_GPU.zip
+unzip -q MIDAS_v0.7_GPU.zip
+cd MIDAS07-GPU
+if [ -f "$OLD/.venv-cuda/bin/activate" ]; then source "$OLD/.venv-cuda/bin/activate"; fi
+export NVIDIA_TF32_OVERRIDE=0 CUDA_VISIBLE_DEVICES=0
+bash setup_evolution.sh "$OLD"
+~~~
+
+The setup script verifies both dependencies and existing inputs, copies the frozen snapshots and prepared tables into the new folder, runs tests and checks a CPU data slice. It leaves prior results and checkpoints in place. If the instance had a different active Python environment, activate it before setup. Follow [MIGRATION.md](MIGRATION.md) for missing inputs or incompatible dependencies.
+
+## Configure once
+
+The following creates a local configuration and keeps the shipped default CPU-only. Enter actual hourly cost, already spent USD across previous sessions outside this new ledger, and a soft per-command time limit in minutes. The default cumulative research cap is $10. Keep headroom. If you carry over `runs/compute.json` manually, exclude amounts already in that ledger from prior spending.
+
+~~~bash
+python -c 'import json,pathlib; p=pathlib.Path("evolution.local.json"); c=json.loads(pathlib.Path("evolution.json").read_text()); c["cpu"]=False; c.update(hourly_usd=float(input("Actual hourly USD ")),prior_usd=float(input("Prior USD outside this ledger ")), minutes=float(input("Minutes per command "))); p.write_text(json.dumps(c,indent=2))'
+~~~
+
+## First GPU run
+
+~~~bash
+python evolution.py check --config evolution.local.json
+python evolution.py campaign quick --config evolution.local.json --plan
+python evolution.py campaign quick --config evolution.local.json
+python evolution.py status --config evolution.local.json
+python evolution.py export
+~~~
+
+The check must report CUDA and the expected GPU. Stage 0 runs a small fit, restores the neural checkpoints and verifies portable forecasts with absolute tolerance 0.00002 and zero relative tolerance. Keep TF32 off. A failure is a failed experiment. Preserve its logs. No automatic relaxation is supported. If interrupted, return to the directory, reactivate the same environment and use `python evolution.py resume --config evolution.local.json`.
+
+## Review and continue
+
+Read `runs/evolution/summary/report.md` and the individual `report.json`. For a longer trial first run Stage 1 and a single Stage 2 variant. The full list is in [TRAINING.md](TRAINING.md).
+
+~~~bash
+python evolution.py stage 1 --config evolution.local.json
+python evolution.py stage 2 standard --config evolution.local.json
+python evolution.py report
+python evolution.py export
+sha256sum EVOLUTION_RESULTS.zip
+~~~
+
+From a second shell in the same folder use `python evolution.py status --config evolution.local.json`, `tail -f runs/evolution/jobs/*/progress.jsonl` or `nvidia-smi -l 5`. A terminal may disconnect. Use tmux if installed. Never expose the local dashboard to the public Internet.
+
+## Retrieve results
+
+On Windows PowerShell in the download directory, using the host, username and port shown by your existing SSH instructions, run
+
+~~~powershell
+$RemoteHost = Read-Host "SSH hostname"
+$Port = Read-Host "SSH port"
+scp -P $Port "root@${RemoteHost}:/workspace/MIDAS07-GPU/EVOLUTION_RESULTS.zip" .
+Get-FileHash .\EVOLUTION_RESULTS.zip -Algorithm SHA256
+~~~
+
+Compare the hash to Linux. Drag the ZIP onto `IMPORT_EVOLUTION.bat` in Lite. For transfer without curl the reverse command is `scp -P $Port .\MIDAS_v0.7_GPU.zip .\MIDAS_v0.7_SHA256.txt "root@${RemoteHost}:/workspace/"`. Skip the curl lines in that case.
+
+After saving results, stop any running training cleanly, confirm files are backed up and use the provider console to verify the intended instance state and charges. Stopping Python or disconnecting SSH does **not** stop instance billing. Preserve the existing workspace and check storage billing separately.
+
+The sections below are prior-version instructions.
+
+---
+
 # Insight v0.6 • GPU and CPU guide
 
 This software does not rent or stop instances, handle provider credentials or place orders. Use an already authorized environment. **Stopping Python does not end Vast.ai billing.** Check actual charges and terminate unused resources in the provider console. A paid run is optional.

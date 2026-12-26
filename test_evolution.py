@@ -255,6 +255,10 @@ class Lifecycle(unittest.TestCase):
                         validation_majority_logloss=1.04,
                     ),
                 )
+                chronos.save(
+                    d / "dataset.json",
+                    dict(source="same", blocks=dict(policy={"rows": 100})),
+                )
                 frame.to_parquet(d / "predictions.parquet")
                 chronos.save(
                     d / "receipt.json",

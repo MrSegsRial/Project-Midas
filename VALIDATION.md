@@ -1,0 +1,28 @@
+# Evaluation protocol
+
+A decision uses only completed candles and information released by that time. The base default is 15 minutes. Entry is at the open after waiting one full base interval. For horizon H the outcome ends H minutes after entry. Targets require consecutive timestamps, observed opens and a complete path. No inference input includes the realized future return, path extrema or target timestamp.
+
+## Chronological boundaries
+
+The four 2025 quarters are known development samples. For each quarter starting T, fit ends before T minus three calendar months. The next month supports early stopping, the following month trains the stack on held-out specialist predictions, and the last month splits by eligible row count into temperature and policy segments. Every label must finish strictly before the next block minus the embargo, one base interval by default. The quarter is then scored once per configuration. Smoke jobs use bounded tails and purge against the actual following rows. Earlier observations may provide context. Validation observations never fit feature filters, target scales or normalizers. No stack or gating fit uses the outcome of a prediction from an expert trained on that row.
+
+The combined data includes observation masks and strict availability rules. Missing values are zero-filled only alongside their missingness representation before fit-only screening. Check source digests and coverage. Fully absent columns may drop. Volume features require actual traded volume. Changes in data, fold, policy or context length invalidate naive comparisons. Recheck indices, target definitions and timestamps, especially around outages and market closures.
+
+## Forecasts
+
+* `move` is absolute open-to-open return strictly above the chosen band. The band is round-trip cost, fixed basis points, ATR14 divided by close times factor, trailing 32-return standard deviation scaled by square root of horizon steps times factor, or the maximum of cost and that volatility band. Equality belongs to WAIT.
+* `up` is defined only on true moves for training. At inference it is evaluated everywhere. Class probabilities are m(1−u), 1−m and mu, in SELL, WAIT, BUY order. A score on actual moves is a diagnostic conditioned on future outcomes and cannot itself be executed.
+* Return, absolute return, square root of summed squared open returns, adverse minimum and favorable maximum use percentage points. High and low paths include the delayed entry bar and exit open, excluding the exit bar's subsequent range. Expansion compares future realized volatility with trailing scaled volatility. Barrier hits use the first qualifying bar and report elapsed minutes at bar resolution. Time loss is masked on misses.
+* Signed regression supports MSE, MAE, Huber and median pinball. The 10th and 90th percentiles use pinball loss. Reported bounds sort crossing outputs and disclose crossing rate. Coverage, width and error associations with entropy, disagreement, interval width and fraction of inputs beyond three training standard deviations are descriptive checks. Auxiliary regressions are unconstrained and may be physically implausible. No calibrated range guarantee exists.
+
+## Decisions and simulation
+
+The baseline cutoff is 0.55 on maximum probability. A direction, confident WAIT, low confidence and an occupied slot are distinct events. Directional sign accuracy measures the realized return sign on directional argmaxes, before the cutoff. Accepted sign accuracy is conditional on passing the policy. Trade win rate uses nonoverlapping, executable, net-positive trades.
+
+Dynamic cutoffs maximize summed log net growth on the policy segment over 0.40 to 0.65 in 0.05 steps plus an abstain-all choice. Context is regime, disagreement above validation median and known event proximity. Groups below 100 samples inherit the pooled decision. Sparse groups risk overfitting. Value averages predicted signed return and the stack-weighted fit conditional return means. It deducts the round trip once for the selected side. A negative spot signal stays in cash. No signal forces a trade. Separate fixed-threshold sensitivity is descriptive only.
+
+BTC and ETH use one unlevered long-or-cash position. Default BTC cost is 20 bp commission, 1 spread and 1 slippage per round trip. Non-spot instruments permit hypothetical shorts. No financing, variable spread, market impact or order book is modeled. The risk engine uses minute highs and lows, conservatively taking favorable extremes before adverse extremes and splitting entry/exit costs. Daily realized equity includes inactive calendar days. Sharpe and downside Sortino annualize with square root of 365. Few trades, short windows and overlapping labels make these unstable. A sparse warning indicates fewer than 30 exit dates. The random timing placebo samples feasible nonoverlapping grid entries at matched trade count. Spot direction must stay long. Buy-and-hold needs an uninterrupted minute path.
+
+## Repeated testing
+
+Paired accuracy differences use a circular seven-day bootstrap of UTC daily sums and counts. With fewer than 14 days the runner withholds intervals. The annual control includes 5,000 draws and a centered one-sided test with Holm correction across 15 comparisons. The campaign report adjusts the primary MIDAS vs WAIT tests among eligible completed non-smoke jobs in that directory. Intervals are pointwise. Neither family covers every past design decision, alternative policy or publication choice. Autocorrelation longer than a week and changes in regime can invalidate these estimates. Preserve negative outcomes, preregister a frozen choice, and keep 2026 sealed. No test in this release establishes profitability.

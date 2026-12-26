@@ -1,3 +1,32 @@
+# v0.7 · Verification record
+
+**Status** CPU research release. The GPU path is prepared and unverified on physical GPU hardware in this phase. No instance operations, credit purchases or live trading took place.
+
+## Automated and integration checks
+
+* Linux Python 3.12.14, NumPy 2.3.5, PyTorch 2.7.1+cpu and XGBoost 3.0.4. `python -m unittest discover` passed 70 tests, 0 failures with migrated data. This includes 52 preserved tests and 18 additional cases. The data-dependent matching test skips when no snapshot is installed. The suite includes synthetic invariants and simulated provider errors, separate from the real market experiments.
+* In a clean extracted training package `bash setup_evolution.sh /workspace/Project-Midas` reused the research environment, verified and copied six frozen snapshot files and the prepared BTC and gold inputs, passed the suite and ran the CPU dataset check. This exercises the local migration using the audited reference files. The stopped remote instance was never accessed.
+* Both TEST-RESULTS split archives passed their SHA-256 manifests, full archive digests and ZIP CRC. The eleven unique experiments agreed with the reported accuracy, trades and net returns. Prediction hashes matched across the duplicated subset. No supplied trainer checkpoint was executed. To repeat, clone TEST-RESULTS as a sibling project, use commit `750dab873ba1e2074b1cae13f6c4b84882c5d0af`, run `sha256sum -c SHA256SUMS` in each results folder and `python evolution.py diagnose` in this project with the audited BTC inputs. Generated evidence goes to runs/diagnosis.
+* The real CPU campaign finished, restored both specialist checkpoints and verified its completed receipt on resume. The legacy CPU control matched the same 512 Q1 timestamps and labels. Nine Evolution jobs passed all four class-distribution comparisons and auxiliary forecast checks on 24 windows each. Maximum primary absolute discrepancy was 1.385e−7 or less with unchanged 2e−5 absolute tolerance and zero relative tolerance. `python validate7.py` separately checked all nine receipts, split boundaries and final-window inference against recorded forecasts in a fresh model load. In Lite use `.venv-sentinel\Scripts\python.exe validate7.py`.
+* Browser checks exercised Intelligence Center, Advanced ATLAS, Training Lab 2.0, CHRONOS, performance filters and CSV, zoom controls, overlay toggle, playback and fullscreen in headless Chromium. The narrow layout had 380 px document width in a 380 px viewport. A clean Lite extraction ran the server with `python -S`. Legacy screens remain available. No physical Windows or Celeron testing was done.
+* The chronological trial and matched annual window experiment are detailed in [EXPERIMENTS.md](EXPERIMENTS.md). All nine CPU jobs were excluded from promotion. Promotion and rollback paths were exercised with test fixtures only.
+
+## Resources
+
+On this Linux host the reference CPU configuration used 123 selected inputs, 18 fitted trees, 14,403 trainable ORACLE parameters and 13,045 PROPHET parameters. The calibrated logistic stack has 27 coefficients and three intercepts. The first job reached complete status in 14.0 seconds excluding process startup. The quick command peaked at 670,800 KiB RSS. Other specialist smoke jobs completed in 7.2 to 13.0 seconds under varying host load.
+
+The 155,481-byte Q1 portable directory includes a prepared example. A one-thread NumPy process measured 27.55 ms to load the model and example and score once after imports, followed by 100 predictions with median 2.50 ms and P95 4.67 ms. Peak RSS was 29,004 KiB. A separate Lite backend process measured 29,628 KiB RSS after browser navigation. These measurements exclude browser memory, full reconstruction from raw market data and physical N4020 performance.
+
+Archived RTX 3070 times for v0.6 were 3.9–6.1 seconds for the small checks and about 10–20 seconds per ordinary sequence experiment. At the illustrative $0.12/hour, v0.7 planning heuristics give quick 11 seconds ($0.00037), standard 576 seconds ($0.0192) and full 2,038 seconds ($0.06794) before elimination. They are rough active-time projections. The CPU check alone exceeded the quick estimate. GPU wall time, setup, data preparation, idle time, storage, minimum charges and bandwidth are unmeasured. Calibrate from a measured quick run and one full-size standard variant before allocating additional budget. A script deadline cannot stop billing.
+
+## Outstanding verification
+
+No v0.7 CUDA, mixed-precision, live provider refresh, physical Windows, sustained laptop thermal, large-tier, full specialist quarter, real cloud OOM or external deployment tests. There is no guarantee every configuration will converge or have sufficient labels. The additional economic features reuse point-in-time history. Historical forecasts, yields and release times are incomplete. Optional external series depend on authorized input. Historical replay is bounded to the last 512 chart bars per supported resolution. Checkpoint recovery is epoch-level. The training host is needed for rebuilding features and approved research lifecycle actions. There is no evidence of an actionable edge.
+
+Previous verification records follow.
+
+---
+
 # Insight v0.6 • Verification
 
 ## Scope

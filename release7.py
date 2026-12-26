@@ -35,6 +35,7 @@ def pack(out, previous):
             "chronos.py",
             "evolution.json",
             "import7.py",
+            "validate7.py",
             "INSTALL_EVOLUTION.bat",
             "RUN_EVOLUTION.bat",
             "IMPORT_EVOLUTION.bat",

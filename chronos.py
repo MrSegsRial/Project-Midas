@@ -77,6 +77,13 @@ def drift(frame):
 
 
 def eligible(candidate, champion, cfg):
+    import math
+
+    if not all(
+        math.isfinite(candidate[k])
+        for k in ("validation_loss", "validation_ece", "validation_majority_logloss")
+    ):
+        return False
     if candidate["settings"]["smoke"]:
         return False
     loss = candidate["validation_loss"]
@@ -137,6 +144,15 @@ def review(action, name, cfg, approve=False):
             dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(r["created"])
         ).days
         ok = eligible(r, prev, cfg)
+        if prev:
+
+            def cohort(job):
+                meta = read(ROOT / "jobs" / job / "dataset.json")
+                if not meta:
+                    raise ValueError("missing dataset")
+                return meta["source"], meta["blocks"]["policy"]
+
+            ok = ok and cohort(name) == cohort(state["champion"])
         state["reviews"][name] = dict(
             eligible=ok,
             validation_loss=r["validation_loss"],

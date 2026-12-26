@@ -1,3 +1,19 @@
+# MIDAS v0.7 · Operation Evolution
+
+**Historical research and simulated execution only.** The 2025 quarters are development samples. All 2026 prices remain sealed. No reliable after-cost edge was demonstrated.
+
+[Windows Lite](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.7/MIDAS_v0.7_Lite.zip) · [GPU training](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.7/MIDAS_v0.7_GPU.zip) · [Source](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.7/MIDAS_v0.7_Source.zip) · [SHA-256](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.7/MIDAS_v0.7_SHA256.txt)
+
+On Windows extract Lite into a fresh directory, install Python 3.12 x64 on PATH, run **INSTALL_EVOLUTION.bat** and then **RUN_EVOLUTION.bat**. Select **Evolution**. The nine CPU examples are intentionally tiny. Open [the measured results](EXPERIMENTS.md) before interpreting any simulated returns.
+
+For the existing Linux environment use [GPU setup](GPU.md) and [migration](MIGRATION.md). The first campaign is `python evolution.py campaign quick`. CPU smoke mode is the default. No instance management is included.
+
+[Release guide](EVOLUTION.md) · [GPU diagnosis](EVOLUTION_DIAGNOSIS.md) · [Architecture](ARCHITECTURE.md) · [Features](FEATURES.md) · [Training](TRAINING.md) · [Validation](VALIDATION.md) · [CHRONOS](CHRONOS.md) · [Verification](VERIFICATION.md)
+
+The following sections document earlier releases.
+
+---
+
 # MIDAS v0.6 • Operation Insight
 
 **Historical trading research only.** The 2025 results are development data. The 2026 market holdout stays sealed. Nothing here provisions a GPU, sends a trade or promotes a model.
