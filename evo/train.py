@@ -20,7 +20,7 @@ from infer import scale_probability, softmax
 from score import export
 from .data import load
 from .net import fit_net
-from .portable import Portable, joint
+from .portable import Portable, joint, DIRECTION, RANGE
 from .evaluate import policy, score_all, uncertainty
 from .diagnose import executions
 
@@ -61,8 +61,10 @@ def config_id(c):
             "score.py",
             "ascension.py",
             "evolution.py",
+            "market.py",
+            "evaluation.py",
         ]
-    ] + sorted(Path("evo").glob("*.py"))
+    ] + sorted(p for p in Path("evo").glob("*.py") if p.name != "web.py")
     return signature([c, [digest(p) for p in sources if p.exists()]])
 
 
@@ -97,6 +99,13 @@ def setup(c, hw, n, rows):
             )
         )
         <= 0
+        or c["optimizer"] not in ("Adam", "AdamW")
+        or c["schedule"] not in ("cosine", "plateau", "constant")
+        or c["regression"] not in ("huber", "mse", "mae", "quantile")
+        or not set(c["weights"]) <= set(DIRECTION + RANGE)
+        or len(c["penalty"]) != 3
+        or min(c["penalty"]) <= 0
+        or min(c["warmup"], c["decay"]) < 0
         or w % c["attention"]
         or not 0 <= c["smoothing"] < 1
         or not 0 <= c["dropout"] < 1
@@ -203,6 +212,11 @@ def train(c, cpu, deadline, rate=0.0, spent=0.0):
     training = {"SCOUT": tree_info}
     for name in ("ORACLE", "PROPHET"):
         spec, w, values, stats = fit_net(name, c, xs, t, blocks, job, ctx, wt, warm)
+        if c["name"] == "0-smoke":
+            restored = fit_net(name, c, xs, t, blocks, job, ctx, wt, warm)
+            for key, v in values.items():
+                np.testing.assert_allclose(restored[2][key], v, atol=2e-5, rtol=0)
+            stats["restored"] = True
         raw[name] = joint(values)
         signals[name] = values
         heads[name] = spec
@@ -262,7 +276,9 @@ def train(c, cpu, deadline, rate=0.0, spent=0.0):
     entropy = -(p * np.log(p.clip(1e-12))).sum(1)
     ct = context.iloc[all_ids]
     regime = f.regime.iloc[all_ids].to_numpy()
-    losses = np.array([log_loss(y[val], cube[vi, i]) for i in range(3)])
+    losses = np.array(
+        [log_loss(y[val], cube[vi, i], labels=[0, 1, 2]) for i in range(3)]
+    )
     avg = cube.mean(1)
     mix = avg.copy()
     for key in np.unique(regime):
@@ -467,7 +483,9 @@ def train(c, cpu, deadline, rate=0.0, spent=0.0):
         j = int(key[1:])
         v = x[val].copy()
         v[:, j] = v[np.roll(np.arange(len(v)), rng.integers(8, len(v) - 8)), j]
-        importance[names[j]] = float(log_loss(y[val], tree_predict(v)) - losses[0])
+        importance[names[j]] = float(
+            log_loss(y[val], tree_predict(v), labels=[0, 1, 2]) - losses[0]
+        )
     # Post-fit baselines compare a separate linear head for each future quantity.
     separate = {}
     for field in [
@@ -508,7 +526,13 @@ def train(c, cpu, deadline, rate=0.0, spent=0.0):
             -np.log((np.bincount(y[fit]) / len(fit))[y[pol]]).mean()
         ),
         validation_brier=float(((p[pi] - one[y[pol]]) ** 2).sum(1).mean()),
-        version=report["version"],
+        dataset_version=report["version"],
+        version=signature(
+            [
+                digest(bundle / k)
+                for k in ("model.json", "weights.npz", "scout-lite.json")
+            ]
+        ),
     )
     write_json(result, job / "report.json")
     from .display import replay

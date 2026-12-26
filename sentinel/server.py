@@ -181,7 +181,17 @@ def serve(root, port=8765, show=False, active=False):
             ):
                 return self.send_error(403)
             mime = "text/html"
-            if url.path == "/atlas":
+            if url.path == "/evolution":
+                body = Path(__file__).with_name("evolution.html").read_bytes()
+            elif url.path == "/evolution.json":
+                from evo.web import payload as evolution_payload
+
+                mime = "application/json"
+                body = json.dumps(
+                    evolution_payload(parse_qs(url.query).get("job", [None])[0]),
+                    allow_nan=False,
+                ).encode()
+            elif url.path == "/atlas":
                 body = Path(__file__).with_name("atlas.html").read_bytes()
             elif url.path == "/atlas.json":
                 mime = "application/json"

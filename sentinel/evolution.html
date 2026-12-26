@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>MIDAS · Evolution</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #efc175;
+      --edge: #313b41;
+      --soft: #9badb5;
+      --green: #53d2b5;
+      --red: #ff9084;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #0e1215;
+      color: #edf2f1;
+      font: 14px/1.6 system-ui;
+      margin: 0 auto;
+      max-width: 1500px;
+      padding: 0 3%;
+    }
+    a {
+      color: var(--soft);
+      text-decoration: none;
+    }
+    .brand {
+      letter-spacing: 4px;
+      color: var(--gold);
+      font-weight: 750;
+      font-size: 18px;
+    }
+    header,
+    nav,
+    .row,
+    .tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--edge);
+      gap: 26px;
+    }
+    nav {
+      gap: 3px;
+    }
+    header small,
+    .push {
+      margin-left: auto;
+    }
+    small,
+    th,
+    .tag {
+      color: var(--soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      accent-color: var(--gold);
+    }
+    select,
+    button {
+      color: inherit;
+      border: 1px solid #39464e;
+      border-radius: 5px;
+      background: #20292e;
+      padding: 6px 10px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    nav button {
+      background: transparent;
+      border: 0;
+      color: var(--soft);
+    }
+    button:hover,
+    .on {
+      color: var(--gold);
+      background: #efc17518;
+    }
+    h1 {
+      font-size: 26px;
+      letter-spacing: -0.7px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0 0 10px;
+    }
+    .row {
+      justify-content: space-between;
+      margin: 16px 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.25fr) minmax(300px, 1fr);
+      gap: 12px;
+    }
+    section {
+      border: 1px solid var(--edge);
+      background: #181f23;
+      border-radius: 9px;
+      min-width: 0;
+      padding: 16px;
+      overflow: auto;
+    }
+    section:fullscreen {
+      background: #13191d;
+    }
+    section:fullscreen canvas {
+      height: 70vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 388px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    #cards b {
+      display: block;
+      font-size: 21px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      text-align: right;
+      border-bottom: 1px solid var(--edge);
+      white-space: nowrap;
+      padding: 9px 8px;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    th {
+      font-weight: 500;
+    }
+    b,
+    .gold {
+      color: var(--gold);
+    }
+    .mono {
+      font:
+        12px/1.7 ui-monospace,
+        monospace;
+    }
+    .soft,
+    footer {
+      color: var(--soft);
+    }
+    .tools {
+      font-size: 12px;
+      gap: 8px;
+    }
+    footer {
+      padding: 16px 0;
+      font-size: 12px;
+    }
+    #slider {
+      flex: 1;
+      min-width: 70px;
+    }
+    .notice {
+      padding: 12px;
+      border-left: 3px solid var(--gold);
+      background: #efc1750a;
+      margin: 15px 0;
+    }
+    #inspect {
+      padding: 12px 0;
+      min-height: 40px;
+    }
+    #results {
+      max-height: 55vh;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--edge);
+      margin: 14px 0;
+    }
+    .stripe {
+      display: flex;
+      height: 4px;
+      margin-top: 6px;
+      gap: 2px;
+    }
+    .stripe i {
+      height: 4px;
+    }
+    label {
+      color: #c4d0d3;
+    }
+    article {
+      margin-top: 14px;
+    }
+    svg {
+      width: 100%;
+      max-height: 140px;
+    }
+    @media (max-width: 960px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      #cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      header {
+        gap: 8px;
+      }
+      header small {
+        margin-left: 0;
+      }
+      canvas {
+        height: 310px;
+      }
+    }
+  </style>
+  <header>
+    <a href="/" class="brand">◈ MIDAS</a>
+    <nav id="nav"></nav>
+    <small>Historical · Paper only</small>
+  </header>
+  <div class="row">
+    <h1 id="title">Intelligence Center</h1>
+    <select id="job" aria-label="Job"></select
+    ><button id="refresh">Refresh</button>
+  </div>
+  <div id="cards"></div>
+  <div class="grid" id="chart">
+    <section id="board">
+      <div class="tools">
+        <strong id="asset"></strong
+        ><select id="tf" aria-label="Timeframe"></select
+        ><select id="model" aria-label="Model">
+          <option>MIDAS</option>
+          <option>ORACLE</option>
+          <option>SCOUT</option>
+          <option>PROPHET</option>
+          <option>Value</option>
+          <option>Dynamic</option></select
+        ><button id="zoomout" class="push">−</button
+        ><button id="zoomin">+</button><button id="full">Fullscreen</button>
+      </div>
+      <hr />
+      <div class="tools" id="layers"></div>
+      <div id="inspect" class="mono soft"></div>
+      <canvas
+        id="price"
+        aria-label="Closed candles, volume, zones and historical forecasts"
+      ></canvas>
+      <div class="tools">
+        <button id="play">Play</button><button id="prev">‹</button
+        ><input type="range" min="1" id="slider" aria-label="Replay" /><button
+          id="next"
+        >
+          ›</button
+        ><span id="counter"></span>
+      </div>
+      <div id="summary" class="mono soft"></div>
+    </section>
+    <section id="signals"></section>
+  </div>
+  <article id="detail"></article>
+  <footer>
+    Recorded research only. Forecasts use completed candles. Entries and exits
+    are simulated. Realized outcomes are revealed only after the selected replay
+    clock reaches the exit. All 2025 quarters are development data.
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      tabs = [
+        "Intelligence Center",
+        "Advanced ATLAS",
+        "Training Lab 2.0",
+        "CHRONOS",
+        "Performance",
+      ],
+      fmt = (n, d = 3) => (n == null ? "—" : Number(n).toFixed(d)),
+      pct = (n) => (n == null ? "—" : fmt(100 * n, 2) + "%"),
+      esc = (s) => String(s ?? "—").replace(/[<>&"']/g, ""),
+      stamp = (t) =>
+        new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "),
+      table = (headers, rows) =>
+        "<table><thead><tr>" +
+        headers.map((h) => "<th>" + esc(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" +
+              r.map((v) => "<td>" + esc(v) + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table>",
+      gold = "#edbf6e",
+      green = "#55cfb8",
+      red = "#ff9282",
+      gray = "#97adb8";
+    let page = 0,
+      data,
+      job,
+      D,
+      rows,
+      end,
+      width = 82,
+      drag,
+      hover,
+      clock,
+      loadId = 0,
+      enabled = {},
+      filtered = [];
+    const canvas = $("price"),
+      ctx = canvas.getContext("2d");
+    tabs.forEach((t, i) => {
+      let b = document.createElement("button");
+      b.textContent = t;
+      b.onclick = () => {
+        page = i;
+        render();
+      };
+      $("nav").append(b);
+    });
+    for (const k of [
+      "Structure",
+      "Zones",
+      "Trend",
+      "Sweeps",
+      "Volume",
+      "Trades",
+      "Forecast",
+    ]) {
+      let l = document.createElement("label"),
+        b = document.createElement("input");
+      b.type = "checkbox";
+      enabled[k] = b.checked = k != "Sweeps";
+      b.onchange = () => {
+        enabled[k] = b.checked;
+        draw();
+      };
+      l.append(b, k);
+      $("layers").append(l);
+    }
+    function stop() {
+      clearInterval(clock);
+      clock = null;
+      $("play").textContent = "Play";
+    }
+    function move(n) {
+      if (!rows) return;
+      end = Math.min(rows.length, Math.max(1, n));
+      hover = end - 1;
+      $("slider").value = end;
+      draw();
+    }
+    function change() {
+      stop();
+      rows = D.frames[$("tf").value];
+      $("slider").max = rows.length;
+      move(rows.length);
+    }
+    function draw() {
+      if (!rows || page > 1) return;
+      const W = canvas.clientWidth,
+        H = canvas.clientHeight,
+        s = Math.min(2, devicePixelRatio),
+        a = Math.max(0, end - width),
+        bars = rows.slice(a, end),
+        dx = (W - 69) / bars.length,
+        x = (i) => (i + 0.5) * dx,
+        max = Math.max(...bars.map((r) => r[2])),
+        min = Math.min(...bars.map((r) => r[3])),
+        y = (p) => 28 + ((max - p) / (max - min || 1)) * (H - 140),
+        vol = Math.max(1, ...bars.map((r) => r[5])),
+        time = rows[end - 1][0],
+        model = $("model").value;
+      canvas.width = W * s;
+      canvas.height = H * s;
+      ctx.scale(s, s);
+      function rect(x, y, w, h, c) {
+        ctx.fillStyle = c;
+        ctx.fillRect(x, y, w, h);
+      }
+      function line(x, y, u, v, c) {
+        ctx.strokeStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(u, v);
+        ctx.stroke();
+      }
+      function text(t, x, y, c = gray) {
+        ctx.fillStyle = c;
+        ctx.font = "10px monospace";
+        ctx.fillText(t, x, y);
+      }
+      for (let j = 0; j < 6; j++) {
+        let v = min + ((max - min) * j) / 5;
+        line(0, y(v), W - 65, y(v), "#2a353b");
+        text(fmt(v, 2), W - 61, y(v) + 4);
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W - 67, H - 15);
+      ctx.clip();
+      let last = -100,
+        band = 0;
+      bars.forEach(
+        (
+          [t, o, h, l, c, v, ph, pl, bos, choch, res, sup, w, sh, sl, tr],
+          i,
+        ) => {
+          let X = x(i),
+            colour = c >= o ? green : red,
+            r = D.pred[t];
+          if (enabled.Zones && w)
+            for (let [p, col] of [
+              [res, "#ff928227"],
+              [sup, "#55cfb822"],
+            ])
+              if (p)
+                rect(X - dx / 2, y(p + w), dx + 1, y(p - w) - y(p + w), col);
+          if (enabled.Forecast && r && String(D.base) == $("tf").value) {
+            rect(
+              X - dx / 2,
+              y(c * (1 + r.q90 / 100)),
+              dx + 1,
+              y(c * (1 + r.q10 / 100)) - y(c * (1 + r.q90 / 100)),
+              "#b697fc25",
+            );
+            rect(X - 1, y(c * (1 + r.gross_estimate)), 3, 2, "#cfb2ff");
+          }
+          if (enabled.Trend && i && tr && bars[i - 1][15])
+            line(X - dx, y(bars[i - 1][15]), X, y(tr), gold);
+          line(X, y(h), X, y(l), colour);
+          rect(
+            X - dx * 0.32,
+            y(Math.max(c, o)),
+            Math.max(1, dx * 0.64),
+            Math.max(1, Math.abs(y(c) - y(o))),
+            colour,
+          );
+          if (enabled.Volume && v != null)
+            rect(
+              X - dx * 0.32,
+              H - 23,
+              dx * 0.65,
+              (-45 * v) / vol,
+              c >= o ? "#397f72" : "#98514c",
+            );
+          if (enabled.Sweeps && (sh || sl)) text("◆", X - 3, y(c), "#cfafff");
+          if (
+            enabled.Structure &&
+            (ph || pl || choch || bos) &&
+            X - last > 39
+          ) {
+            text(
+              choch ? "CHoCH" : bos ? "BOS" : ph ? "High" : "Low",
+              X - 6,
+              band ? 13 : H - 85,
+              gold,
+            );
+            last = X;
+            band = 1 - band;
+            if (ph || pl) rect(X - 1, y(ph || pl) - 1, 3, 3, gold);
+          }
+          if (enabled.Trades)
+            for (let [entry, exit, side] of D.trades[model] || []) {
+              if (entry <= t && entry > t - 60 * +$("tf").value)
+                text(side > 0 ? "▲" : "▼", X - 4, y(l) + 12, gold);
+              if (exit <= t && exit > t - 60 * +$("tf").value)
+                text("×", X - 4, y(h) - 5, "#fff");
+            }
+          if (i % Math.ceil(95 / dx) === 0) text(stamp(t).slice(5), X, H - 4);
+        },
+      );
+      ctx.restore();
+      line(x(hover - a), 12, x(hover - a), H - 18, "#afc0c66b");
+      const [t, o, h, l, c] = rows[hover],
+        p = D.pred[t];
+      $("inspect").textContent =
+        stamp(t) + " UTC   O " + o + "   H " + h + "   L " + l + "   C " + c;
+      $("counter").textContent = end + " / " + rows.length;
+      $("summary").textContent = Object.entries(D.frames)
+        .map(([k, v]) => {
+          const bar = v.findLast((r) => r[0] <= t && t - r[0] < 60 * k);
+          return k + "m " + (!bar?.[15] ? "—" : bar[4] > bar[15] ? "↗" : "↘");
+        })
+        .join("   ");
+      const detail = $("signals");
+      if (!p) {
+        detail.textContent = "No recorded prediction at this close.";
+        return;
+      }
+      const names = ["SCOUT", "ORACLE", "PROPHET", "MIDAS"];
+      const chosen = ["Value", "Dynamic"].includes(model) ? "MIDAS" : model;
+      const probs = [0, 1, 2].map((j) => p[chosen + "_" + j]);
+      let winner = probs.indexOf(Math.max(...probs));
+      const action =
+        Math.max(...probs) < (model === "Dynamic" ? p.threshold : 0.55)
+          ? "Abstain"
+          : ["SELL", "WAIT", "BUY"][winner];
+      detail.innerHTML =
+        "<small>" +
+        esc(model) +
+        " · " +
+        esc(p.regime) +
+        "</small><h1 class=gold>" +
+        (model === "Value" ? "Expected value" : action) +
+        "</h1>" +
+        table(
+          ["Model", "Sell", "Wait", "Buy"],
+          names.map((k) => [k, ...[0, 1, 2].map((j) => pct(p[k + "_" + j]))]),
+        ) +
+        "<div class=stripe>" +
+        probs
+          .map(
+            (q, j) =>
+              '<i style="background:' +
+              [red, gray, green][j] +
+              ";width:" +
+              100 * q +
+              '%"></i>',
+          )
+          .join("") +
+        "</div><div class=notice><small>Value policy</small><br>" +
+        esc(p.decision) +
+        "</div>" +
+        table(
+          ["Estimate", "Value"],
+          [
+            ["Movement", pct(p.ORACLE_move)],
+            ["Up given move", pct(p.ORACLE_up)],
+            ["Gross return", pct(p.gross_estimate)],
+            ["Round trip", pct(p.cost)],
+            ["Net long", pct(p.long_net)],
+            ["Q10 – Q90", fmt(p.q10, 2) + "% / " + fmt(p.q90, 2) + "%"],
+            ["Volatility", fmt(p.PROPHET_volatility, 2) + "%"],
+            ["Disagreement", pct(p.vote_spread)],
+            ["Entropy", fmt(p.entropy)],
+            ["Macro coverage", pct(p.context_quality)],
+            [
+              "Release in 1h",
+              p.context_economic < 0
+                ? "Unknown"
+                : p.context_economic
+                  ? "Yes"
+                  : "No",
+            ],
+            ["Realized", p.target_end <= time ? pct(p.actual) : "Pending"],
+          ],
+        );
+    }
+    function render() {
+      stop();
+      $("title").textContent = tabs[page];
+      [...$("nav").children].forEach((x, i) =>
+        x.classList.toggle("on", i === page),
+      );
+      const d = $("detail"),
+        r = job?.report,
+        m = r?.models?.MIDAS;
+      $("chart").style.display = page <= 1 && D ? "grid" : "none";
+      $("cards").innerHTML = m
+        ? [
+            ["Accuracy", pct(m.accuracy)],
+            ["Balanced", pct(m.balanced_accuracy)],
+            ["Directional coverage", pct(m.directional_coverage)],
+            ["Simulated net", pct(m.simulation.net_return)],
+            ["Closed trades", m.simulation.trades],
+          ]
+            .map(
+              ([k, v]) =>
+                "<section><small>" + k + "</small><b>" + v + "</b></section>",
+            )
+            .join("")
+        : "";
+      d.innerHTML = "";
+      if (page <= 1) {
+        if (D) draw();
+        else d.textContent = "Run Stage 0 or import a completed Evolution job.";
+        return;
+      }
+      if (page === 2) {
+        let h = job?.history || [],
+          training = r?.training || {};
+        d.innerHTML =
+          "<section><h2>Training Lab 2.0</h2><div class=mono>" +
+          esc(data.queue.map((v) => v.join(" · ")).join("   /   ")) +
+          "</div>" +
+          table(
+            [
+              "Network",
+              "Parameters",
+              "Best epoch",
+              "Train",
+              "Validation",
+              "Learning rate",
+              "Rows/s",
+              "Warning",
+            ],
+            Object.entries(training).map(([k, v]) => {
+              let t = v.history?.at(-1) || {};
+              return [
+                k,
+                v.parameters ?? v.trees + " trees",
+                v.best_epoch,
+                fmt(t.train_loss),
+                fmt(v.validation_loss ?? t.validation_loss),
+                t.lr,
+                fmt(t.rows_per_second, 0),
+                t.overfit ? "Validation deteriorated" : "—",
+              ];
+            }),
+          ) +
+          "<hr>" +
+          table(
+            [
+              "Model",
+              "Accuracy",
+              "Balanced",
+              "Direction",
+              "Buy P / R",
+              "Sell P / R",
+              "Log loss",
+              "Net",
+            ],
+            Object.entries(r?.models || {}).map(([k, v]) => [
+              k,
+              pct(v.accuracy),
+              pct(v.balanced_accuracy),
+              pct(v.directional_sign_accuracy),
+              pct(v.precision.BUY) + " / " + pct(v.recall.BUY),
+              pct(v.precision.SELL) + " / " + pct(v.recall.SELL),
+              fmt(v.log_loss),
+              pct(v.simulation.net_return),
+            ]),
+          ) +
+          "<h2>Recent checkpoints</h2>" +
+          table(
+            [
+              "Model",
+              "State",
+              "Epoch",
+              "GPU % / MiB",
+              "Peak MiB",
+              "ETA s",
+              "Est. USD",
+              "File",
+            ],
+            h
+              .slice(-10)
+              .map((v) => [
+                v.model,
+                v.status,
+                v.epoch,
+                v.gpu_pct_memory_MiB,
+                v.peak_MiB,
+                fmt(v.eta_seconds, 0),
+                fmt(v.estimated_usd, 5),
+                v.checkpoint || v.last_checkpoint,
+              ]),
+          ) +
+          "</section>";
+        return;
+      }
+      if (page === 3) {
+        let reg = data.registry,
+          s = reg.reviews?.[$("job").value];
+        d.innerHTML =
+          "<section><h2>CHRONOS · Review only</h2><p>Champion " +
+          esc(reg.champion || "Unassigned") +
+          " · Local research storage " +
+          fmt(data.storage / 1048576, 1) +
+          " MiB</p>" +
+          table(
+            ["Archive inventory", "First minute", "Last minute", "Rows", "MiB"],
+            Object.entries(data.coverage).map(([k, v]) => [
+              k,
+              v.first,
+              v.last,
+              v.rows,
+              fmt(v.bytes / 1048576, 1),
+            ]),
+          ) +
+          "<p>Archive coverage can exceed the installed training window.</p>" +
+          table(
+            ["Split", "First UTC", "Last UTC", "Rows"],
+            Object.entries(job?.dataset?.blocks || {}).map(([k, v]) => [
+              k,
+              v.first,
+              v.last,
+              v.rows,
+            ]),
+          ) +
+          "<hr><h2>Model history</h2>" +
+          table(
+            ["Candidate", "Created", "Version", "Policy loss", "Review"],
+            Object.entries(data.jobs).map(([k, v]) => [
+              k,
+              v.created,
+              v.config.experiment || k.split("-").at(-1),
+              fmt(reg.reviews?.[k]?.validation_loss),
+              reg.reviews?.[k]?.eligible ? "Eligible" : "Unapproved",
+            ]),
+          ) +
+          "<h2>Replay drift</h2>" +
+          table(
+            ["Indicator", "Earlier", "Recent", "Delta"],
+            Object.entries(s?.drift || {}).map(([k, v]) => [
+              k,
+              fmt(v.first),
+              fmt(v.last),
+              fmt(v.delta),
+            ]),
+          ) +
+          table(
+            ["Action", "Time", "Model"],
+            (reg.history || []).map((v) => [v.action, v.utc, v.job]),
+          ) +
+          "</section>";
+        return;
+      }
+      performanceView();
+    }
+    function performanceView() {
+      let all = Object.entries(data.jobs).flatMap(([id, v]) =>
+        Object.entries(v.metrics).map(([model, m]) => ({
+          id,
+          model,
+          asset: v.config.asset,
+          group: v.config.groups.join("+") || "base",
+          seq: v.config.seq,
+          network: v.config.oracle,
+          months: v.config.months,
+          horizon: v.config.minutes_ahead,
+          seed: v.config.seed,
+          quarter: v.config.fold + 1,
+          accuracy: m.accuracy,
+          balanced: m.balanced_accuracy,
+          net: m.simulation.net_return,
+          gross: m.simulation.gross,
+          double: m.simulation.double_cost,
+          trades: m.simulation.trades,
+          regimes: m.regimes,
+          cutoffs: m.cutoffs,
+        })),
+      );
+      $("detail").innerHTML =
+        "<section><div class=tools id=filters></div><hr><div id=results></div><button id=csv>CSV</button> <button id=json>JSON</button></section>";
+      let selectors = {};
+      function update() {
+        filtered = all
+          .filter((r) =>
+            Object.entries(selectors).every(
+              ([k, v]) =>
+                !v.value || k === "regime" || String(r[k]) === v.value,
+            ),
+          )
+          .filter((r) => !cut.value || r.cutoffs?.[cut.value])
+          .map(({ regimes, cutoffs, ...r }) => {
+            if (cut.value) return {...r,...cutoffs[cut.value],cutoff:cut.value};
+            let g = selectors.regime.value;
+            if (!g) return r;
+            let z = regimes[g];
+            return {
+              ...r,
+              accuracy: z?.accuracy,
+              net: z?.net,
+              trades: z?.trades,
+              balanced: null,
+              gross: null,
+              double: null,
+              regime: g,
+            };
+          });
+        $("results").innerHTML = table(
+          [
+            "Job",
+            "Model",
+            "Seq",
+            "Seed",
+            "Q",
+            "Accuracy",
+            "Balanced",
+            "Trades",
+            "Gross",
+            "Net",
+            "2× costs",
+          ],
+          filtered.map((r) => [
+            r.id,
+            r.model,
+            r.seq,
+            r.seed,
+            r.quarter,
+            pct(r.accuracy),
+            pct(r.balanced),
+            r.trades,
+            pct(r.gross),
+            pct(r.net),
+            pct(r.double),
+          ]),
+        );
+      }
+      let cut = document.createElement("select");
+      cut.add(new Option("Recorded policy", ""));
+      for(let v of ["0.45","0.55","0.65"]) cut.add(new Option("Fixed " + v,v));
+      cut.onchange = () => {
+        selectors.regime.value = "";
+        selectors.regime.disabled = !!cut.value;
+        update();
+      };
+      $("filters").append(cut);
+      for (let k of [
+        "model",
+        "asset",
+        "group",
+        "seq",
+        "network",
+        "months",
+        "horizon",
+        "seed",
+        "quarter",
+        "regime",
+      ]) {
+        let s = document.createElement("select");
+        s.add(new Option(k, ""));
+        for (let v of new Set(
+          k === "regime"
+            ? all.flatMap((r) => Object.keys(r.regimes))
+            : all.map((r) => r[k]),
+        ))
+          s.add(new Option(v, v));
+        s.onchange = update;
+        selectors[k] = s;
+        $("filters").append(s);
+      }
+      update();
+      function download(csv) {
+        if (!filtered.length) return;
+        let rows = [
+            Object.keys(filtered[0]),
+            ...filtered.map((r) => Object.values(r)),
+          ],
+          a = document.createElement("a");
+        a.download = "evolution." + (csv ? "csv" : "json");
+        a.href = URL.createObjectURL(
+          new Blob([
+            csv
+              ? rows
+                  .map((r) => r.map((v) => JSON.stringify(v ?? "")).join(","))
+                  .join("\n")
+              : JSON.stringify(filtered, null, 2),
+          ]),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      $("csv").onclick = () => download(true);
+      $("json").onclick = () => download(false);
+    }
+    async function load() {
+      const id = ++loadId,
+        key = $("job").value,
+        r = key
+          ? await (
+              await fetch("/evolution.json?job=" + encodeURIComponent(key))
+            ).json()
+          : null;
+      if (id !== loadId) return;
+      job = r;
+      D = r?.replay;
+      rows = null;
+      render();
+      if (D) {
+        $("asset").textContent = D.asset;
+        $("tf").replaceChildren(
+          ...Object.keys(D.frames).map((k) => new Option(k + " min", k)),
+        );
+        $("tf").value = D.base;
+        change();
+      }
+    }
+    async function init() {
+      let prev = $("job").value;
+      data = await (await fetch("/evolution.json")).json();
+      $("job").replaceChildren(
+        ...Object.entries(data.jobs).map(
+          ([k, v]) =>
+            new Option(
+              k +
+                (v.config.smoke ? " · " + v.config.device + " smoke" : "") +
+                " · Q" +
+                (v.config.fold + 1),
+              k,
+            ),
+        ),
+      );
+      if (data.jobs[prev]) $("job").value = prev;
+      await load();
+    }
+    $("job").onchange = load;
+    $("refresh").onclick = init;
+    $("tf").onchange = change;
+    $("model").onchange = draw;
+    $("slider").oninput = (e) => move(+e.target.value);
+    function zoom(f) {
+      width = Math.max(15, Math.min(250, Math.round(width * f)));
+      move(end);
+    }
+    $("zoomin").onclick = () => zoom(0.8);
+    $("zoomout").onclick = () => zoom(1.25);
+    $("full").onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : $("board").requestFullscreen();
+    $("prev").onclick = () => move(end - 1);
+    $("next").onclick = () => move(end + 1);
+    $("play").onclick = () => {
+      if (clock) return stop();
+      if (end == rows.length) move(Math.max(1, end - 75));
+      $("play").textContent = "Pause";
+      clock = setInterval(() => {
+        move(end + 1);
+        if (end == rows.length) stop();
+      }, 400);
+    };
+    canvas.onwheel = (e) => {
+      e.preventDefault();
+      zoom(e.deltaY > 0 ? 1.15 : 0.85);
+    };
+    canvas.onpointerdown = (e) => {
+      drag = [e.clientX, end];
+      canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointerup = canvas.onpointercancel = () => (drag = null);
+    canvas.onpointermove = (e) => {
+      let dx = (canvas.clientWidth - 69) / Math.min(width, end);
+      if (drag) move(drag[1] - Math.round((e.clientX - drag[0]) / dx));
+      else {
+        hover = Math.min(
+          end - 1,
+          Math.max(0, end - width) + Math.floor(e.offsetX / dx),
+        );
+        requestAnimationFrame(draw);
+      }
+    };
+    window.onresize = draw;
+    init();
+    setInterval(() => {
+      if (page === 2 && !document.hidden) init();
+    }, 7000);
+  </script>
+</html>

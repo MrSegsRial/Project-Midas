@@ -29,6 +29,8 @@ def tasks(cfg, stages, variant=None):
             if n == 6:
                 c["data"] = cfg.get("history_root", "runs/expanded/training")
             c["match"] = max(c["seq"], c["match"])
+            if "control" in c:
+                c["seq"], c["match"] = int(c["control"]), 96
             result.append(dict(stage=n, key=key, state="pending", config=c))
     return result
 
@@ -67,15 +69,29 @@ def estimate(queue, cfg):
     )
 
 
+def holm(tests):
+    # Include all completed primary stack runs with enough development days.
+    adjusted = {}
+    bound = 0.0
+    for i, (job, p) in enumerate(sorted(tests.items(), key=lambda t: t[1])):
+        bound = max(bound, min(1.0, p * (len(tests) - i)))
+        adjusted[job] = bound
+    return adjusted
+
+
 def report():
     directory = ROOT / "summary"
     directory.mkdir(exist_ok=True, parents=True)
     rows = []
     group = {}
     importance = {}
+    tests = {}
     for path in sorted((ROOT / "jobs").glob("*/receipt.json")):
         r = checked(path.parent.name)
         c = r["settings"]
+        p = r["models"]["MIDAS"].get("paired_p")
+        if p is not None and not c["smoke"]:
+            tests[r["id"]] = p
         for k, v in r["models"].items():
             sim = v["simulation"]
             rows.append(
@@ -123,6 +139,7 @@ def report():
         directory / "summary.json",
         dict(
             rows=rows,
+            holm_accuracy_vs_wait=holm(tests),
             seeds=[
                 dict(settings=json.loads(k), loss=stats(list(v.values())))
                 for k, v in group.items()
@@ -152,6 +169,13 @@ def report():
                     **row
                 )
             )
+    lines += [
+        "",
+        "## Paired accuracy vs WAIT",
+        "One-sided weekly block bootstrap, Holm across available non-smoke MIDAS jobs. Exploratory only.",
+    ] + [f"{k} adjusted p = {p:.5f}" for k, p in holm(tests).items()]
+    if not tests:
+        lines.append("Insufficient non-smoke evidence.")
     lines += ["", "## Campaign state"] + [
         str(t["config"]["name"]) + " — " + t["state"] + " " + t.get("error", "")
         for t in read(QUEUE, {}).get("jobs", [])
@@ -198,6 +222,7 @@ def export():
 
 def control(c, cpu, minutes, rate, spent, cfg):
     from ascension import main
+    from evo.train import config_id
 
     args = ["0", "--cpu"] if cpu else ["4", "--size", "small"]
     if not cpu and not rate:
@@ -224,7 +249,7 @@ def control(c, cpu, minutes, rate, spent, cfg):
             asset=c["asset"],
             fold=c["fold"],
             seed=c["seed"],
-            implementation="evolution-control",
+            implementation=config_id({"control": "0.6"}),
         ),
     )
 
@@ -237,8 +262,13 @@ def queue_run(state, cfg):
     end = time.monotonic() + cfg["minutes"] * 60
     for i, task in enumerate(state["jobs"]):
         if task["state"] == "done":
-            if task.get("job") and "control" not in task["config"]:
-                checked(task["job"])
+            if task.get("job"):
+                if "control" in task["config"]:
+                    from evo.train import verify
+
+                    verify(Path("runs/lab") / task["job"])
+                else:
+                    checked(task["job"])
             continue
         if task["state"] == "eliminated":
             continue
@@ -321,6 +351,8 @@ def main():
     p.add_argument("--plan", action="store_true")
     a = p.parse_args()
     cfg = read(Path(a.config))
+    if type(cfg["cpu"]) is not bool or not 1 <= cfg["threads"] <= 128:
+        raise ValueError("cpu must be boolean, choose 1-128 threads")
     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[key] = str(cfg["threads"])
     if a.action == "diagnose":

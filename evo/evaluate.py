@@ -6,19 +6,23 @@ from risk import account, paths
 from .diagnose import diagnostic, executions
 
 
-def bootstrap(t, values, seed, draws=1000):
+def bootstrap(t, values, seed, draws=1000, test=False):
     daily = (
         pd.DataFrame({"value": values}, index=t)
         .groupby(t.normalize())
         .value.agg(["sum", "size"])
         .values
     )
-    if len(daily) < 7:
+    if len(daily) < 14:
         return None
     n = len(daily)
     starts = np.random.default_rng(seed).integers(n, size=(draws, (n + 6) // 7))
     idx = ((starts[:, :, None] + np.arange(7)) % n).reshape(draws, -1)[:, :n]
     a, b = daily[idx].sum(1).T
+    if test:
+        # One-sided centered circular block bootstrap under zero advantage over WAIT.
+        delta = float(np.mean(values))
+        return (1 + int((a / b - delta >= delta).sum())) / (1 + draws)
     return np.percentile(a / b, [2.5, 97.5]).tolist()
 
 
@@ -116,6 +120,26 @@ def score_all(f, minute, models, actions, fee, spot, seed):
         d["accuracy_minus_wait_ci"] = bootstrap(
             f.index, (p.argmax(1) == y).astype(int) - (y == 1).astype(int), seed
         )
+        if name == "MIDAS":
+            d["paired_p"] = bootstrap(
+                f.index,
+                (p.argmax(1) == y).astype(int) - (y == 1).astype(int),
+                seed,
+                5000,
+                True,
+            )
+        if name in ("SCOUT", "ORACLE", "PROPHET", "MIDAS"):
+            d["cutoffs"] = {}
+            for cut in (0.45, 0.55, 0.65):
+                sides = (p.argmax(1) - 1) * (p.max(1) >= cut)
+                ids = executions(f, sides, spot)
+                gross = r[ids] * sides[ids]
+                d["cutoffs"][str(cut)] = dict(
+                    trades=len(ids),
+                    net=float(np.prod(1 + gross - fee) - 1),
+                    gross=float(np.prod(1 + gross) - 1),
+                    double=float(np.prod(1 + gross - 2 * fee) - 1),
+                )
         out[name] = d
     # Random timing placebo with identical occupied trade count on a feasible grid.
     count = out["MIDAS"]["simulation"]["trades"]
