@@ -1,3 +1,10 @@
+MIDAS v0.4    Operation SENTINEL
+
+Extract the complete ZIP. Install Python 3.12 x64 and check Add Python to PATH.
+Open INSTALL_SENTINEL.bat once. Open RUN_SENTINEL.bat and choose 1 for the saved
+economic calendar or 2 for automatic updates. Keep the window open.
+See SENTINEL.md for help. Nothing trades or rents hardware.
+
 MIDAS v0.3    Operation Awakening
 
 Extract the whole ZIP before opening files. No account or GPU is required.

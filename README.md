@@ -1,4 +1,16 @@
-# MIDAS v0.3 · Operation Awakening
+# MIDAS v0.4 · Operation SENTINEL
+
+SENTINEL adds a local economic calendar, historical macro data, event reactions and point-in-time training inputs. The dashboard and collector work without PyTorch or a GPU. All trading research remains simulated.
+
+**Windows downloads** · [Lite](https://github.com/MrSegsRial/Project-Midas/raw/refs/heads/feature/sentinel-v0.4/MIDAS_v0.4_Lite.zip) · [Standalone collector](https://github.com/MrSegsRial/Project-Midas/raw/refs/heads/feature/sentinel-v0.4/SENTINEL_v0.4_Standalone.zip) · [Complete source and market history](https://github.com/MrSegsRial/Project-Midas/archive/refs/heads/feature/sentinel-v0.4.zip)
+
+1. Extract everything. Install Python 3.12 x64 with **Add Python to PATH**.
+2. Run **INSTALL_SENTINEL.bat** once. Run **RUN_SENTINEL.bat** and choose **1** for the included historical snapshot or **2** for updates.
+3. Open **Comparison** to review v0.3, then **SENTINEL** to return. The calendar alone is available in Standalone. The static comparison page uses the default local port 8765.
+
+Read the [Windows and CLI guide](SENTINEL.md), [source notes](DATA_SOURCES.md), [verification and limitations](VERIFICATION.md) and [GPU preparation](GPU.md). Complete includes the data and code to reproduce unified training files locally. The snapshot includes no original consensus forecasts. The small development trial does not establish profitability.
+
+## Preserved MIDAS v0.3 · Operation Awakening
 
 Offline financial research with historical paper trades. No live orders, brokerage login, Vast.ai API, rental script or credit spending. Start with the included results. The evaluation uses two years of historical minute prices and four forward tests in 2025.
 

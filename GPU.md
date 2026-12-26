@@ -1,4 +1,29 @@
-# Single RTX 3090 runbook
+# v0.4 preparation before GPU rental
+
+Keep the GPU off. The following CPU commands use the Complete repository, a clean Python 3.12 environment and the bundled data. Run from the extracted root. Use a fresh copy for exact replay and leave the collector stopped until the manifest is frozen.
+
+~~~sh
+python -m pip install -r requirements-base.txt
+python -m sentinel stats
+python -m sentinel reactions --assets BTCUSDT XAUUSD
+python -m sentinel prepare --horizons 1 4 16 96
+python -m sentinel smoke
+~~~
+
+Inputs and labels are written to runs/sentinel/training/ASSET. Read the manifest before training. The version sentinel/1 records column order, source and dataset hashes, missing counts, horizon availability and four expanding chronological folds. Training data stop before 2026-01-01 UTC. Existing 2025 outcomes were investigated during v0.3. They are development data. Do not select hyperparameters on a final holdout. Keep 2026 market prices and later market observations sealed.
+
+~~~python
+from sentinel.dataset import load
+x, y, (fit, stop, stack, calibrate, validate) = load(
+    "runs/sentinel/training/BTCUSDT", "combined", 4, 0
+)
+~~~
+
+Use technical, sentinel or combined for matched comparisons. The returned matrix is float32 with missing macro values zeroed alongside explicit masks. Index with the returned arrays. Never substitute a contiguous range for valid rows. Use fit rows only to estimate normalization, retain binary masks, and never feed labels or evaluation metadata into predictors. Targets use the same whole-bar delay and strict time-continuity checks as v0.3. Horizons count 15-minute bars. Unavailable horizons appear in the manifest. For sequence models construct trailing sequences from contiguous inputs and recheck the history length if it differs from v0.3. Freeze an immutable copy of each manifest, input and label file for any later experiment.
+
+The adapter is independent of parameter count. Labeled datasets are ready for future 25,000–20 million parameter experiments. Count trainable parameters, benchmark small configurations first and log memory and checkpoints. The v0.3 launcher below still trains technical inputs only. A future experiment must explicitly consume this loader, handle the new input widths and masks, and verify exports before any large run. No full neural comparison, CUDA test or continual training was requested for v0.4.
+
+## v0.3 single RTX 3090 runbook
 
 **Current status** — CPU trials and all eight CPU folds finished. This workspace has PyTorch 2.7.1+cpu, no NVIDIA device and no nvidia-smi. The GPU preflight failed as expected. CUDA acceleration, AMP, GPU utilization logging, wall time and export agreement on an RTX 3090 remain unverified. No rental was created and no credits were spent.
 

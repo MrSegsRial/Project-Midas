@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MIDAS • SENTINEL</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0e1215;
+        --panel: #171d21;
+        --line: #30393e;
+        --text: #eef2f1;
+        --muted: #a0aeb6;
+        --gold: #f1c579;
+        --mint: #51cfb2;
+        --coral: #f3877d;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        padding: 0 0 35px;
+        width: min(1310px, 94%);
+        background: var(--bg);
+        color: var(--text);
+        font:
+          14px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      .row,
+      nav,
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 20px;
+        letter-spacing: 4px;
+        color: var(--gold);
+        font-weight: bold;
+        margin-right: 22px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .tab {
+        padding: 7px 14px;
+        border-radius: 7px;
+        color: var(--muted);
+      }
+      .on {
+        color: var(--gold);
+        background: #343329;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -1px;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.25px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      p,
+      .muted {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      small,
+      th,
+      .label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      section,
+      aside,
+      .tile {
+        min-width: 0;
+        padding: 19px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(315px, 1fr);
+        gap: 15px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .grid,
+      .cards,
+      section.wide,
+      footer {
+        margin-top: 16px;
+      }
+      .intro {
+        margin-top: 23px;
+      }
+      .value {
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.7;
+        letter-spacing: -0.5px;
+      }
+      input,
+      select,
+      button {
+        background: #21292e;
+        color: var(--text);
+        border: 1px solid #3c494f;
+        border-radius: 6px;
+        padding: 7px 9px;
+        font: inherit;
+        font-size: 13px;
+        max-width: 100%;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--gold);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: auto;
+      }
+      input[type="search"] {
+        width: 228px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        text-align: right;
+        width: 100%;
+        white-space: nowrap;
+        font-size: 13px;
+        margin: 12px 0;
+      }
+      td,
+      th {
+        padding: 10px 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      td:last-child {
+        padding-right: 0;
+      }
+      td:first-child {
+        white-space: normal;
+        min-width: 120px;
+      }
+      td small {
+        display: block;
+        font-size: 10px;
+        letter-spacing: 0.55px;
+      }
+      .high,
+      .bad {
+        color: var(--coral);
+      }
+      .medium,
+      .gold {
+        color: var(--gold);
+      }
+      .low,
+      .ok {
+        color: var(--mint);
+      }
+      .badge {
+        font-size: 11px;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.7px;
+      }
+      .source {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      .source:last-child {
+        border: 0;
+      }
+      #warning {
+        margin-top: 10px;
+      }
+      .track {
+        position: relative;
+        min-width: 100px;
+        height: 17px;
+        background: linear-gradient(
+          90deg,
+          transparent 49.6%,
+          #707a81 50%,
+          transparent 50.4%
+        );
+      }
+      .track i {
+        position: absolute;
+        height: 9px;
+        top: 4px;
+        border-radius: 2px;
+      }
+      #trends {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 16px;
+        margin-top: 10px;
+      }
+      .clock {
+        color: var(--gold);
+        font-family: Consolas, monospace;
+      }
+      @media (max-width: 1000px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 550px) {
+        .brand {
+          margin: 0;
+        }
+        .tab {
+          padding: 5px;
+        }
+        section,
+        aside,
+        .tile {
+          padding: 13px;
+        }
+        .value {
+          font-size: 18px;
+        }
+        #trends {
+          grid-template-columns: 1fr;
+        }
+        body {
+          font-size: 13px;
+        }
+        .cards {
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <span class="brand">◈ MIDAS</span
+        ><a class="tab" href="/comparison">Comparison</a
+        ><span class="tab on">SENTINEL</span>
+      </nav>
+      <div class="controls">
+        <small id="state">Connecting</small
+        ><select aria-label="Display time zone" id="zone">
+          <option>Europe/Istanbul</option>
+          <option>UTC</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <div class="row intro">
+        <div>
+          <h1>Macro intelligence</h1>
+          <p id="asof"></p>
+        </div>
+        <div class="controls">
+          <label for="replay" class="label">Replay · UTC</label
+          ><input id="replay" type="datetime-local" /><button id="now">
+            Now</button
+          ><button id="sync">Refresh</button>
+        </div>
+      </div>
+      <p class="gold" id="warning" role="status"></p>
+      <div class="cards" id="cards"></div>
+      <div class="grid">
+        <section>
+          <div class="row">
+            <h2>Upcoming releases</h2>
+            <small id="clock"></small>
+          </div>
+          <div class="scroll" style="max-height: 375px" id="future"></div>
+          <p id="dates"></p>
+        </section>
+        <aside>
+          <div class="row">
+            <h2>Connections</h2>
+            <small id="size"></small>
+          </div>
+          <div id="sources"></div>
+          <p>
+            Last successful retrieval per provider. Times reflect this cache.
+          </p>
+        </aside>
+      </div>
+      <section class="wide">
+        <div class="row">
+          <div>
+            <h2>Historical reactions</h2>
+            <p>2024–25 · after the announcement · basis points</p>
+          </div>
+          <div class="controls">
+            <select id="asset" aria-label="Market"></select
+            ><select id="kind" aria-label="Event"></select
+            ><select id="regime" aria-label="Market regime"></select>
+          </div>
+        </div>
+        <div class="scroll" id="chart"></div>
+        <p>
+          Median close change with a 95% bootstrap interval from five samples
+          onward. Δ RMS measures the change in minute volatility. A reversal
+          crosses the reference close after the first minute. Windows can
+          overlap. These are historical counts, not directional forecasts.
+        </p>
+      </section>
+      <section class="wide">
+        <div class="row">
+          <h2>Event archive</h2>
+          <div class="controls">
+            <input
+              type="search"
+              id="q"
+              aria-label="Search"
+              placeholder="CPI, Fed, 2024-01…"
+            /><select id="level" aria-label="Importance">
+              <option value="">All impacts</option>
+              <option>high</option>
+              <option>medium</option>
+              <option>low</option>
+            </select>
+          </div>
+        </div>
+        <div class="scroll" id="past"></div>
+        <div class="row">
+          <p>
+            Surprise = first value minus pre-release consensus. A dash means
+            unavailable. Date-only records use the source date.
+          </p>
+          <div class="controls">
+            <button id="prev">Previous</button><span id="number"></span
+            ><button id="next">Next</button>
+          </div>
+        </div>
+      </section>
+      <section class="wide">
+        <div class="row">
+          <h2>Economic trends</h2>
+          <small>FRED · latest snapshots · may include revisions</small>
+        </div>
+        <div id="trends"></div>
+      </section>
+    </main>
+    <footer>
+      <p>
+        SENTINEL 0.4 &nbsp; / &nbsp; Historical research and calendar monitoring
+        only. No orders, recommendations or automatic retraining.
+      </p>
+    </footer>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        esc = (s) =>
+          String(s ?? "—").replace(
+            /[&<>"']/g,
+            (c) => "&#" + c.charCodeAt(0) + ";",
+          );
+      let data,
+        page = 0,
+        timer,
+        seq = 0;
+      const fmt = (n) =>
+        n == null
+          ? "—"
+          : Number(n).toLocaleString("en-US", { maximumFractionDigits: 3 });
+      const stamp = (t) =>
+        t
+          ? new Intl.DateTimeFormat("en-GB", {
+              timeZone: $("zone").value,
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              hourCycle: "h23",
+            }).format(t * 1000)
+          : "—";
+      const table = (cols, rows) =>
+        rows.length
+          ? "<table><thead><tr>" +
+            cols.map((x) => "<th>" + x + "</th>").join("") +
+            "</tr></thead><tbody>" +
+            rows
+              .map(
+                (r) =>
+                  "<tr>" +
+                  r.map((v) => "<td>" + v + "</td>").join("") +
+                  "</tr>",
+              )
+              .join("") +
+            "</tbody></table>"
+          : '<p style="padding:20px 0">No matching records in this snapshot.</p>';
+      const badge = (r) =>
+        '<span class="badge ' +
+        esc(r.importance) +
+        '">' +
+        esc(r.importance) +
+        "</span>";
+      const event = (r) =>
+        esc(r.name) +
+        "<small>" +
+        esc(r.source) +
+        " · " +
+        esc(r.currency) +
+        " " +
+        esc(r.units) +
+        "</small>";
+      const tile = (label, value, sub) =>
+        '<div class="tile"><small>' +
+        label +
+        '</small><div class="value">' +
+        value +
+        "</div><p>" +
+        sub +
+        "</p></div>";
+      const source = (title, value, sub) =>
+        '<div class="source"><div class="row"><strong>' +
+        title +
+        "</strong>" +
+        value +
+        "</div><p>" +
+        sub +
+        "</p></div>";
+      function fill(id, values) {
+        let v = $(id).value;
+        $(id).replaceChildren(...values.map((s) => new Option(s, s)));
+        if (values.includes(v)) $(id).value = v;
+      }
+      function chart() {
+        const rows = data.groups[$("asset").value] || [];
+        fill("kind", [...new Set(rows.map((r) => r.kind))]);
+        const group = rows.filter((r) => r.kind === $("kind").value);
+        fill("regime", [...new Set(group.map((r) => r.regime))]);
+        const list = group.filter((r) => r.regime === $("regime").value);
+        const max = Math.max(0.001, ...list.map((r) => Math.abs(r.median)));
+        if (list.length)
+          for (const minutes of [1, 5, 15, 30, 60, 240, 1440])
+            if (!list.some((r) => r.minutes === minutes))
+              list.push({ minutes, n: 0 });
+        list.sort((a, b) => a.minutes - b.minutes);
+        $("chart").innerHTML = data.replay
+          ? "<p>Full-period statistics hidden in replay.</p>"
+          : table(
+              [
+                "Window",
+                "N",
+                "Median",
+                "Movement",
+                "95% interval",
+                "Up / flat / down",
+                "Δ RMS",
+                "Reversal",
+              ],
+              list.map((r) => {
+                if (!r.n)
+                  return [
+                    r.minutes >= 60
+                      ? r.minutes / 60 + " h"
+                      : r.minutes + " min",
+                    0,
+                    "—",
+                    "No complete windows",
+                    "—",
+                    "—",
+                    "—",
+                    "—",
+                  ];
+                let width = (Math.abs(r.median) * 49) / max,
+                  neg = r.median < 0;
+                return [
+                  r.minutes >= 60 ? r.minutes / 60 + " h" : r.minutes + " min",
+                  r.n,
+                  fmt(r.median),
+                  '<div class="track"><i style="background:var(--' +
+                    (neg ? "coral" : "mint") +
+                    ");width:" +
+                    width +
+                    "%;left:" +
+                    (neg ? 50 - width : 50) +
+                    '%"></i></div>',
+                  r.interval[0] == null
+                    ? "—"
+                    : r.interval.map(fmt).join(" to "),
+                  [r.up, r.flat, r.down].join(" / "),
+                  fmt(r.delta),
+                  r.reversal == null
+                    ? "—"
+                    : fmt(100 * r.reversal) + "% · " + r.rev_n,
+                ];
+              }),
+            );
+      }
+      function tick() {
+        if (!data) return;
+        let t = data.replay ? data.now : Math.floor(Date.now() / 1000);
+        $("clock").textContent = stamp(t);
+        document.querySelectorAll("[data-when]").forEach((node) => {
+          let d = Number(node.dataset.when) - t;
+          node.textContent =
+            d <= 0
+              ? "Due · unverified"
+              : Math.floor(d / 86400) +
+                "d " +
+                [d / 3600, d / 60, d]
+                  .map((x, i) =>
+                    String(Math.floor(x) % (i ? 60 : 24)).padStart(2, "0"),
+                  )
+                  .join(":");
+        });
+      }
+      function render() {
+        const d = data,
+          now = d.now,
+          up = d.upcoming,
+          first = up[0],
+          stale = d.sources.filter(
+            (s) =>
+              s.stale ||
+              !s.note.startsWith("0 ") ||
+              ["partial", "error"].includes(s.state),
+          );
+        const last = Math.max(0, ...d.sources.map((s) => s.success || 0));
+        $("state").textContent = d.replay
+          ? "Historical replay"
+          : stale.length
+            ? "Stale / partial cache"
+            : d.monitoring
+              ? "Auto collection · cached"
+              : "Offline cache";
+        $("asof").textContent =
+          (d.replay ? "Replay at " : "Cache read at ") +
+          stamp(now) +
+          " · " +
+          $("zone").value;
+        $("warning").textContent = [
+          stale.length ? stale.length + " providers stale or incomplete." : "",
+          !up.length ? "No verified upcoming times." : "",
+          !up.some((e) => e.forecast != null)
+            ? "No consensus available for upcoming releases."
+            : "",
+          "Schedules can change.",
+        ].join(" ");
+        const recent = d.past.slice(0, 12),
+          delayed = recent.filter(
+            (e) => e.scheduled && e.scheduled < now - 3600 && !e.available,
+          ).length;
+        $("cards").innerHTML =
+          tile(
+            "Next scheduled",
+            first
+              ? '<span class="clock" data-when="' +
+                  first.scheduled +
+                  '"></span>'
+              : "—",
+            first ? esc(first.name) : "No known time",
+          ) +
+          tile(
+            "High impact · 24h",
+            new Set(
+              up
+                .filter(
+                  (e) => e.importance === "high" && e.scheduled <= now + 86400,
+                )
+                .map((e) => e.scheduled),
+            ).size,
+            "Distinct scheduled times",
+          ) +
+          tile("Overdue or missing", delayed, "On this archive page") +
+          tile(
+            "Latest retrieval",
+            last ? stamp(last).split(", ")[1] : "—",
+            last ? stamp(last).split(",")[0] : "No provider history",
+          );
+        $("future").innerHTML = table(
+          [
+            "Announcement",
+            "Impact",
+            "Scheduled",
+            "Countdown",
+            "Prior",
+            "Forecast",
+          ],
+          up.map((e) => [
+            event(e),
+            badge(e),
+            stamp(e.scheduled),
+            '<span class="clock" data-when="' + e.scheduled + '"></span>',
+            fmt(e.previous),
+            fmt(e.forecast),
+          ]),
+        );
+        $("dates").textContent = d.dates.length
+          ? "Date only · " +
+            d.dates.map((e) => e.kind + " " + e.day).join("   /   ")
+          : "";
+        $("sources").innerHTML = d.sources
+          .map((s) =>
+            source(
+              esc(s.name),
+              '<span class="badge ' +
+                (stale.includes(s) ? "bad" : "ok") +
+                '">' +
+                (s.stale ? "stale · " : "") +
+                esc(s.state) +
+                "</span>",
+              stamp(s.success) + " · " + esc(s.note),
+            ),
+          )
+          .join("");
+        $("size").textContent = (d.storage / 1048576).toFixed(1) + " MiB";
+        $("past").innerHTML = table(
+          [
+            "Announcement",
+            "Impact",
+            "Time / date",
+            "Prior",
+            "Forecast",
+            "First",
+            "Surprise",
+            "Revision",
+          ],
+          recent.map((e) => [
+            event(e),
+            badge(e),
+            (e.anchor || e.scheduled
+              ? stamp(e.anchor || e.scheduled)
+              : esc(e.day)) +
+              "<small>" +
+              esc(e.timing || (e.scheduled ? "Schedule only" : "Date only")) +
+              "</small>",
+            fmt(e.previous),
+            fmt(e.forecast),
+            fmt(e.actual),
+            fmt(
+              e.forecast != null && e.actual != null
+                ? e.actual - e.forecast
+                : null,
+            ),
+            fmt(e.revision),
+          ]),
+        );
+        $("number").textContent = page + 1;
+        $("prev").disabled = !page;
+        $("next").disabled = d.past.length <= 12;
+        $("trends").innerHTML =
+          d.trends
+            .map((e) =>
+              source(
+                esc(e.label),
+                " <b>" + fmt(e.value) + " " + esc(e.units) + "</b>",
+                esc(e.day) + " · " + esc(e.series) + " · Δ " + fmt(e.change),
+              ),
+            )
+            .join("") || "<p>No snapshots available as of this date.</p>";
+        fill("asset", Object.keys(d.groups));
+        chart();
+        tick();
+      }
+      async function refresh() {
+        const id = ++seq,
+          at = $("replay").value;
+        try {
+          const res = await fetch(
+            "/api?" +
+              new URLSearchParams({
+                page,
+                q: $("q").value,
+                level: $("level").value,
+                at: at ? Date.parse(at + "Z") / 1000 : "",
+              }),
+          );
+          if (!res.ok) throw Error();
+          const value = await res.json();
+          if (id === seq) {
+            data = value;
+            render();
+          }
+        } catch {
+          $("state").textContent = "Disconnected";
+          $("warning").textContent =
+            "Backend unavailable. Displayed information may be stale.";
+        }
+      }
+      $("prev").onclick = () => {
+        page--;
+        refresh();
+      };
+      $("next").onclick = () => {
+        page++;
+        refresh();
+      };
+      $("zone").onchange = refresh;
+      $("sync").onclick = refresh;
+      $("now").onclick = () => {
+        $("replay").value = "";
+        page = 0;
+        refresh();
+      };
+      for (const id of ["q", "level", "replay"])
+        $(id).oninput = () => {
+          page = 0;
+          clearTimeout(timer);
+          timer = setTimeout(refresh, 250);
+        };
+      for (const id of ["asset", "kind", "regime"]) $(id).onchange = chart;
+      refresh();
+      setInterval(tick, 1000);
+      setInterval(refresh, 60000);
+    </script>
+  </body>
+</html>

@@ -6,3 +6,8 @@ data/
 snapshots/
 runs/
 *.part
+
+.env
+.env.*
+*.sqlite*
+sentinel.csv
