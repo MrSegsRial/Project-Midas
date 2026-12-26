@@ -29,7 +29,7 @@ def dense(x, w, key):
     return x @ w[key + ".weight"].T + w[key + ".bias"]
 
 
-def oracle(x, w, layers=2):
+def oracle(x, w, layers=2, logits=False):
     # PyTorch LSTM stores gates in input, forget, candidate, output order.
     for layer in range(layers):
 
@@ -64,10 +64,11 @@ def oracle(x, w, layers=2):
     z = x[-1]
     if "norm.weight" in w:
         z = (z - z.mean()) / np.sqrt(z.var() + 1e-5) * w["norm.weight"] + w["norm.bias"]
-    return softmax(dense(z, w, "head"))
+    output = dense(z, w, "head")
+    return output if logits else softmax(output)
 
 
-def prophet(x, w, layers=2, count=4):
+def prophet(x, w, layers=2, count=4, logits=False):
     x = dense(x, w, "proj") + w["pos"][0]
     length, width = x.shape
     for i in range(layers):
@@ -96,7 +97,8 @@ def prophet(x, w, layers=2, count=4):
             + dense(np.maximum(0, dense(x, w, stem + "linear1")), w, stem + "linear2"),
             "norm2",
         )
-    return softmax(dense(x[-1], w, "head"))
+    output = dense(x[-1], w, "head")
+    return output if logits else softmax(output)
 
 
 class Bundle:
