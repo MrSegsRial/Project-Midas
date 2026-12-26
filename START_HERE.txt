@@ -1,3 +1,9 @@
+MIDAS v0.5   Operation Ascension
+Extract all, install Python 3.12 x64 with Add to PATH, then double-click
+INSTALL_SENTINEL.bat and RUN_SENTINEL.bat. Choose 1 and click Training Lab.
+Do not launch option 4 if option 2 is already collecting.
+Read ASCENSION.md before attempting any training.
+
 MIDAS v0.4    Operation SENTINEL
 
 Extract the complete ZIP. Install Python 3.12 x64 and check Add Python to PATH.

@@ -11,3 +11,5 @@ runs/
 .env.*
 *.sqlite*
 sentinel.csv
+incoming/
+MIDAS_v0.5_GPU.zip

@@ -175,7 +175,7 @@ class Writer:
         value = num(value)
         if value is None:
             return
-        kind = "snapshot" if self.source == "FRED" else "vintage"
+        kind = "snapshot" if self.source in ("FRED", "BLS_API") else "vintage"
         if kind == "snapshot":
             prev = self.db.execute(
                 "SELECT value FROM observations WHERE series=? AND day=? AND source=? ORDER BY available DESC LIMIT 1",

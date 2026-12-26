@@ -1,3 +1,39 @@
+# Ascension v0.5 • Phase 1 evidence
+
+All work ran on cloud CPU with PyTorch 2.7.1+cpu. No GPU, trading account, automated billing control or market data for 2026 were used. No new physical laptop timings were measured. The user reported approximately 18.3 MB idle Python memory and 6.7 MiB data for v0.4.
+
+## Coverage through December 2025
+
+| Market | First partition | Minute rows | Absent clock minutes including closures |
+|---|---|---:|---:|
+| BTCUSDT | 2017-08-17 | 4,374,557 | 30,403 |
+| ETHUSDT | 2017-08-17 | 4,374,556 | 30,404 |
+| XAUUSD | 2022-09-01 | 1,181,289 | 572,631 |
+| EURUSD | 2024-01-01 | 744,769 | 307,871 |
+
+All 266 monthly files passed local SHA-256 verification. Both crypto archives had 1,201 off-grid records in February 2018. They were excluded and reported without rounding. January 2025 hourly cross-checks matched all 744 overlapping hours for each crypto asset. Maximum absolute OHLC differences were 5.523 for gold across 499 shared hours and 0.00236 for EURUSD across 500. These discrepancies remain unresolved. Only the common pre-existing BTC and gold snapshots are in the GPU ZIP. The new ETH 2024–25 expanded builder produced 70,175 decision rows. The earlier FX and gold backfills remain incomplete. Budget roughly 0.5 GiB extracted for the workspace Complete edition plus Python, dependencies and extra downloads.
+
+## CPU smoke and verification
+
+python -m unittest discover passed 35 tests including the original 28. Chromium displayed the new Training Lab, model comparison and no obsolete current Fed target. The official calendar and archive indexes succeeded here, and five independent keyless BLS API series succeeded. A mocked refusal tested diagnostics. The user's 403 could not be reproduced locally. Windows batches, GPU software and the optional live MT5 integration were not run.
+
+One BTCUSDT combined run used a 15-minute decision grid, one-hour hold and 22 bp round trip. Fit, stop, stack, temperature and evaluation used 1,536, 384, 768, 384 and 512 eligible samples respectively. One epoch per neural model, 18 SCOUT trees, 14,259 ORACLE parameters and 7,363 PROPHET parameters. Tiny random-seed-42 test only. No threshold tuning.
+
+| Classifier | Accuracy | Log loss | Trades |
+|---|---:|---:|---:|
+| SCOUT | 47.66% | 1.0664 | 0 |
+| ORACLE | 42.77% | 1.0991 | 0 |
+| PROPHET | 42.38% | 1.1227 | 0 |
+| Simple average | 45.90% | 1.0682 | 0 |
+| Weighted average | 45.90% | 1.0682 | 0 |
+| MIDAS | 50.59% | 1.0952 | 0 |
+
+Majority accuracy was 50.59%. MIDAS abstained 85 times and selected confident WAIT 427 times. No evidence of trading value. The separate return regression lost to zero (47.90 vs 28.44 bp MAE). Across the old v0.3 BTC walk, 18,361 predictions fell below 55%, 16,657 were confident WAIT and only two cleared the BUY threshold. This explains two trades without changing the rule.
+
+The completed job resumed and the portable example reloaded. Maximum absolute probability error over 24 comparisons was 8.85e-8. The 136,109-byte portable bundle used NumPy with no torch dependency. Linux peak RSS was 27,656 KiB. Forty calls on a prepared example measured median 0.0576 ms SCOUT, 1.4402 ms ORACLE, 0.2603 ms PROPHET, 0.0454 ms vectorization and 2.4553 ms overall including ensemble. Overall P95 was 5.8155 ms. This excludes indicator calculation, file I/O and live data preparation.
+
+No CUDA, AMP, GPU checkpoint recovery, long-window or scaling claims follow. The stage controller uses a soft time limit. It cannot cap actual charges. Separate diagnostic regressors, manual drift and rollback interfaces and configurable architectures are preparation for later testing. No neural multi-task loss, quantization, autonomous learning or final evaluation was performed.
+
 # SENTINEL 0.4 verification
 
 Built from v0.3 b4a7751 on feature/sentinel-v0.4. The research window ends at 2026-01-01 UTC, exclusive. Economic collection continues beyond it. No 2026 market outcomes were used. No rental, purchase, account connection, trading operation or new neural training study took place.

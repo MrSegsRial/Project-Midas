@@ -143,7 +143,7 @@ def evaluate(frame, minute, c, symbol):
     if not frame.index.is_monotonic_increasing or frame.index.has_duplicates:
         raise ValueError("Duplicate or unordered forecasts")
     fee = cost(c, symbol)
-    spot = symbol == "BTCUSDT"
+    spot = symbol in ("BTCUSDT", "ETHUSDT")
     cutoff = c["confidence"]
     y = frame.y.to_numpy()
     result = {
@@ -160,9 +160,11 @@ def evaluate(frame, minute, c, symbol):
         "models": {},
         "baselines": {},
     }
-    for name in NAMES:
+    for name in NAMES + c.get("_extra", []):
         p = probabilities(frame, name)
-        unc = probabilities(frame, name, True)
+        if name not in NAMES:
+            p = p / p.sum(1, keepdims=True)
+        unc = probabilities(frame, name, True) if name in NAMES else p
         conf = p.max(1)
         pred = p.argmax(1)
         act = np.where(conf >= cutoff, pred - 1, 0)
@@ -182,6 +184,49 @@ def evaluate(frame, minute, c, symbol):
                     "trades": len(group),
                     "net_return": float(np.prod([1 + r["net"] for r in group]) - 1),
                 }
+        if "_schema" in c:
+            from sklearn.metrics import confusion_matrix, f1_score
+
+            direct = act > 0 if spot else act != 0
+            sim.update(
+                win_rate=float(np.mean([r["net"] > 0 for r in ledger]))
+                if ledger
+                else None,
+                holding_minutes=c["horizon"] * 15 if ledger else None,
+                turnover=2 * len(ledger),
+                exposure=len(ledger)
+                * c["horizon"]
+                * 900
+                / (frame.target_end.max() - frame.index.min()).total_seconds(),
+            )
+            hit = pred == y
+            blocks = np.array(
+                [x.mean() for x in np.array_split(hit, max(1, len(hit) // 96))]
+            )
+            ci = (
+                np.quantile(
+                    np.random.default_rng(7).choice(blocks, (500, len(blocks))).mean(1),
+                    [0.025, 0.975],
+                ).tolist()
+                if len(blocks) >= 5
+                else None
+            )
+            measures.update(
+                confusion=confusion_matrix(y, pred, labels=[0, 1, 2]).tolist(),
+                f1=f1_score(
+                    y, pred, labels=[0, 1, 2], average=None, zero_division=0
+                ).tolist(),
+                accuracy_interval=ci,
+                directional_accuracy=float(
+                    (
+                        np.sign(frame.target_return.to_numpy()[direct]) == act[direct]
+                    ).mean()
+                )
+                if direct.any()
+                else None,
+                executable_signals=int(direct.sum()),
+                abstention_rate=float((conf < cutoff).mean()),
+            )
         bins = []
         for i in range(10):
             mask = np.minimum((conf * 10).astype(int), 9) == i

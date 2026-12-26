@@ -139,6 +139,12 @@ class Context:
             if isinstance(exc, HTTPError):
                 reason += str(exc.code)
                 self.throttled = exc.code in (401, 403, 429)
+            if self.name == "BLS":
+                reason += (
+                    " "
+                    + url.split("/")[-1]
+                    + " · retaining cache. Check separate FRED snapshots"
+                )
             self.failures.append(reason)
             LOG.warning(
                 "%s %s %s",
@@ -170,9 +176,12 @@ def collect(
     fetch = Fetch(root, offline, interval)
     providers = dict(SOURCES)
     providers.update({n: f for n, (key, f) in OPTIONAL.items() if os.getenv(key)})
+    if only and "BLS_API" in only.split(","):
+        providers["BLS_API"] = bls.public_api
     if only:
         providers = {k: providers[k] for k in only.split(",")}
-    for name, run in providers.items():
+    queue = list(providers.items())
+    for name, run in queue:
         ctx = Context(db, fetch, name, start, detail_start)
         changes = db.total_changes
         downloads = fetch.downloads
@@ -180,6 +189,11 @@ def collect(
             run(ctx)
         except Exception as exc:  # noqa: BLE001 - isolate failed provider and redact sensitive URLs
             ctx.failures.append(type(exc).__name__)
+        prior = db.execute(
+            "select success from providers where name=?", (name,)
+        ).fetchone()
+        if ctx.failures and not ctx.latest and prior and prior[0]:
+            ctx.latest = prior[0]
         state = (
             "offline"
             if offline
@@ -193,6 +207,13 @@ def collect(
         print(
             name, state, note, db.total_changes - changes, "database writes", flush=True
         )
+        if (
+            name == "BLS"
+            and ctx.failures
+            and not offline
+            and "BLS_API" not in providers
+        ):
+            queue.append(("BLS_API", bls.public_api))
         LOG.info("%s %s %s", name, state, note)
         with db:
             db.execute(

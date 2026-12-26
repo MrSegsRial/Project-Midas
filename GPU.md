@@ -1,3 +1,111 @@
+# v0.5 GPU guide
+
+**No rental is authorized.** Proceed only after separate approval. Billing can continue after Ctrl+C, SSH disconnect, timeout or stopping the instance. Never rely on the script to stop billing.
+
+## Prepare and transfer
+
+From a clean Complete checkout on Windows build the GPU ZIP using Python alone. Skip the build if you already have MIDAS_v0.5_GPU.zip. It includes frozen BTC and gold snapshots, code and the economic seed.
+
+~~~powershell
+python package_gpu.py
+$Server = Read-Host "SSH host from the authorized instance"
+$Port = Read-Host "SSH port"
+scp -P $Port .\MIDAS_v0.5_GPU.zip "root@$($Server):/workspace/"
+ssh -p $Port "root@$Server"
+~~~
+
+Choose one RTX 3090, 32–64 GB RAM, a CUDA PyTorch 2.7+ image with Python 3.11/3.12 and venv, and room for checkpoints. Confirm the SSH fingerprint. In Linux run once.
+
+~~~sh
+cd /workspace
+python3 -m zipfile -e MIDAS_v0.5_GPU.zip .
+cd MIDAS05
+bash setup_ascension.sh
+source .venv-cuda/bin/activate
+export CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+nvidia-smi
+~~~
+
+## Run one stage and review
+
+Enter the total hourly USD rate and cumulative spend including setup before every job. The $10 limit is an estimate. Startup, downloads, XGBoost fits, evaluation, storage, network charges and idle time can overrun soft limits. Keep a reserve. Monitor billing independently.
+
+~~~sh
+run_midas() {
+  read -rp 'Hourly USD rate: ' rate
+  read -rp 'Total USD already spent: ' spent
+  python ascension.py "$@" --rate "$rate" --spent "$spent" --budget 10 --minutes 15
+}
+run_midas 0
+~~~
+
+Review GPU identity, CUDA, FP16 and export checks before proceeding.
+
+~~~sh
+run_midas 1 --size small
+~~~
+
+Stage 2 alternatives. Run one line at a time. Keep seed, horizon, asset and fold matched.
+
+~~~sh
+run_midas 2 --mode technical --fold 0 --seed 42
+run_midas 2 --mode sentinel --fold 0 --seed 42
+run_midas 2 --mode combined --fold 0 --seed 42
+~~~
+
+Stage 3 needs expanded inputs. Build them locally before rental per ASCENSION.md. From PowerShell transfer the folder after extracting the GPU package.
+
+~~~powershell
+scp -P $Port -r .\runs\expanded "root@$($Server):/workspace/MIDAS05/runs/"
+~~~
+
+In Linux choose 2, 5, 10 or 20 years when available. Omit --years for expanding history. Optional half-life uses days.
+
+~~~sh
+run_midas 3 --data runs/expanded/training --years 2
+run_midas 3 --data runs/expanded/training --half_life 365
+~~~
+
+Stage 4 and optional stage 5 are independent. Check actual parameter counts in done.json and review learning curves before scaling. Do not run large experiments without approval.
+
+~~~sh
+run_midas 4 --size medium
+~~~
+
+~~~sh
+run_midas 5 --size large
+~~~
+
+In a second SSH terminal monitor progress.
+
+~~~sh
+cd /workspace/MIDAS05
+nvidia-smi
+tail -f runs/lab/*/progress.jsonl
+~~~
+
+After interruption reconnect, return to /workspace/MIDAS05, activate the environment, redefine run_midas and repeat the same command with updated spending. Do not extract again. A completed fold is reused. Neural recovery starts after the last complete epoch. XGBoost restarts incomplete fits. If out of memory reduce batch in a new config and pass --config FILE. Successful folds auto-export. Stage 6 verifies a selected export. Archive results afterward.
+
+~~~sh
+ls runs/lab
+read -rp 'Job directory name: ' job
+python ascension.py 6 --job "runs/lab/$job"
+python bench5.py "runs/lab/$job/bundle"
+python -m zipfile -c /workspace/midas-results.zip runs/lab
+~~~
+
+Download from PowerShell in the Lite folder. Use only trusted archives.
+
+~~~powershell
+scp -P $Port "root@$($Server):/workspace/midas-results.zip" .
+python -m zipfile -t midas-results.zip
+Expand-Archive .\midas-results.zip -DestinationPath .\incoming -Force
+.\IMPORT_LAB.bat
+.\RUN_SENTINEL.bat
+~~~
+
+Choose option 1 and open Training Lab. Verify your backup. **End the rental in Vast.ai under Instances.** Identify the correct ID and destroy that instance once all files are safe. Confirm it is gone and check remaining volumes and billing. Destruction deletes local data. No shell command here controls the provider.
+
 # v0.4 preparation before GPU rental
 
 Keep the GPU off. The following CPU commands use the Complete repository, a clean Python 3.12 environment and the bundled data. Run from the extracted root. Use a fresh copy for exact replay and leave the collector stopped until the manifest is frozen.

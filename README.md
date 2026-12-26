@@ -1,3 +1,13 @@
+# MIDAS v0.5 • Operation Ascension
+
+[Download Lite for Windows](https://github.com/MrSegsRial/Project-Midas/raw/refs/heads/feature/ascension-v0.5/MIDAS_v0.5_Lite.zip) · [Complete source ZIP](https://github.com/MrSegsRial/Project-Midas/archive/refs/heads/feature/ascension-v0.5.zip) · [Verification](VERIFICATION.md)
+
+Start with Lite. Extract everything, install Python 3.12 x64 on PATH and run INSTALL_SENTINEL.bat followed by RUN_SENTINEL.bat option 1. Open Training Lab for the saved CPU test. Choose option 2 to collect data while viewing. Keep previous versions in separate folders.
+
+See [ASCENSION.md](ASCENSION.md) for data, features and experiments. Run python package_gpu.py from Complete to create the GPU transfer ZIP locally. [GPU.md](GPU.md) covers setup and safe shutdown. No hardware purchase or training service is required for viewing. The smoke ensemble matched majority accuracy with no trades. No profitability evidence was found.
+
+GitHub includes the original BTC and gold snapshots. New market history is reproducible with history.py and excluded from Git. The following sections document older releases.
+
 # MIDAS v0.4 · Operation SENTINEL
 
 SENTINEL adds a local economic calendar, historical macro data, event reactions and point-in-time training inputs. The dashboard and collector work without PyTorch or a GPU. All trading research remains simulated.

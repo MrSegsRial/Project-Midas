@@ -220,3 +220,39 @@ def payroll_revisions(w, body, day, anchor):
             and after - before == delta * (1 if m[2] == "up" else -1)
         ):
             w.revision(latest[0][0], anchor + 60, after)
+
+
+def public_api(ctx):
+    """Official keyless Public Data API. Snapshots only, never release substitutes."""
+    for code, units in [
+        ("CUSR0000SA0", "index"),
+        ("CUSR0000SA0L1E", "index"),
+        ("CES0000000001", "thousand jobs"),
+        ("LNS14000000", "%"),
+        ("WPSFD4", "index"),
+    ]:
+
+        def parse(w, raw, code=code, units=units):
+            import json
+
+            result = json.loads(raw)
+            if result["status"] != "REQUEST_SUCCEEDED":
+                raise ValueError("BLS API status")
+            data = result["Results"]["series"][0]
+            if data["seriesID"] != code or not data["data"]:
+                raise ValueError("missing series")
+            for item in data["data"]:
+                if (
+                    re.fullmatch(r"M(0[1-9]|1[0-2])", item["period"])
+                    and item["value"] != "-"
+                ):
+                    w.observation(
+                        code,
+                        item["year"] + "-" + item["period"][1:] + "-01",
+                        item["value"],
+                        units,
+                    )
+
+        ctx.parse(
+            "https://api.bls.gov/publicAPI/v1/timeseries/data/" + code, parse, ttl=86400
+        )

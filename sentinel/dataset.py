@@ -16,8 +16,8 @@ from .features import sweep
 from .reactions import START, STOP, history
 
 
-def prepare(db, root, asset, horizons=(1, 4, 16, 96)):
-    base = Path("snapshots/walk") / asset
+def prepare(db, root, asset, horizons=(1, 4, 16, 96), base=None):
+    base = base or Path("snapshots/walk") / asset
     raw = base / "frame.parquet"
     meta = json.loads((base / "manifest.json").read_text())
     cfg = config()
@@ -38,7 +38,7 @@ def prepare(db, root, asset, horizons=(1, 4, 16, 96)):
     )
     if df.index.name != "time":
         df = df.set_index("time")
-    df = df.loc[(df.index >= START) & (df.index < STOP)].copy()
+    df = df.loc[(df.index >= meta.get("start", START)) & (df.index < STOP)].copy()
     if predictors(df) != tech:
         raise ValueError("invalid predictor allowlist")
     events = history(root, asset)
@@ -98,6 +98,8 @@ def prepare(db, root, asset, horizons=(1, 4, 16, 96)):
         "observed": macro.count().to_dict(),
         "files": {p: digest(folder / p) for p in paths},
     }
+    if "start" in meta:
+        manifest.update(snapshot=str(base), minute=meta["minute_sha256"])
     write_json(manifest, folder / "manifest.json")
     print(
         asset,

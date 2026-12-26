@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-TIMEFRAMES = (5, 15, 30, 60, 240, 1440)
+TIMEFRAMES = (1, 5, 15, 30, 60, 240, 1440)
 
 
 def bars(df, n):

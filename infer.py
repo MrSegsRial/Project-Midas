@@ -29,9 +29,9 @@ def dense(x, w, key):
     return x @ w[key + ".weight"].T + w[key + ".bias"]
 
 
-def oracle(x, w):
+def oracle(x, w, layers=2):
     # PyTorch LSTM stores gates in input, forget, candidate, output order.
-    for layer in range(2):
+    for layer in range(layers):
 
         def param(name, layer=layer):
             return w[f"lstm.{name}_l{layer}"]
@@ -50,10 +50,10 @@ def oracle(x, w):
     return softmax(dense(x[-1], w, "head"))
 
 
-def prophet(x, w):
+def prophet(x, w, layers=2, count=4):
     x = dense(x, w, "proj") + w["pos"][0]
     length, width = x.shape
-    for i in range(2):
+    for i in range(layers):
         stem = f"enc.layers.{i}."
 
         def norm(z, key, stem=stem):
@@ -64,9 +64,10 @@ def prophet(x, w):
 
         a = stem + "self_attn."
         qkv = x @ w[a + "in_proj_weight"].T + w[a + "in_proj_bias"]
-        q, k, v = qkv.reshape(length, 3, 4, width // 4).transpose(1, 2, 0, 3)
+        q, k, v = qkv.reshape(length, 3, count, width // count).transpose(1, 2, 0, 3)
         heads = (
-            softmax((q @ k.transpose(0, 2, 1)) / np.float32(np.sqrt(width // 4))) @ v
+            softmax((q @ k.transpose(0, 2, 1)) / np.float32(np.sqrt(width // count)))
+            @ v
         )
         x = norm(
             x
@@ -97,6 +98,16 @@ class Bundle:
             for n in MODELS[1:3]
         }
 
+    def named(self, features, window, times, schema):
+        if (
+            list(features) != self.meta["features"]
+            or schema != self.meta.get("schema", "v0.3")
+            or len(times) != self.meta["seq"]
+            or not np.all(np.diff(np.array(times, dtype="int64")) == 900)
+        ):
+            raise ValueError("schema or decision continuity mismatch")
+        return self.predict(window)
+
     def predict(self, window):
         data = np.asarray(window, dtype=np.float32)
         m = self.meta
@@ -108,8 +119,8 @@ class Bundle:
         x = ((data - w["mean"]) / w["scale"]).astype(np.float32)
         base = [
             score(self.tree, dict(zip(m["features"], data[-1]))),
-            oracle(x, self.networks["ORACLE"]),
-            prophet(x, self.networks["PROPHET"]),
+            oracle(x, self.networks["ORACLE"], m.get("layers", 2)),
+            prophet(x, self.networks["PROPHET"], m.get("layers", 2), m.get("heads", 4)),
         ]
         base.append(softmax(w["coef"] @ np.concatenate(base) + w["intercept"]))
         return {

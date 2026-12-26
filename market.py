@@ -168,13 +168,20 @@ def binance(asset, day, daily=False, interval="1m"):
         or not raw[0].str.fullmatch("[0-9]+").all()
     ):
         raise ValueError("Malformed Binance record")
+    # Some early Binance archives contain rolling off-grid minutes. Never round them.
+    stamp = raw[0].astype("int64")
+    rejected = stamp.mod(np.where(stamp >= 10**14, 60000000, 60000)) != 0
+    omitted = stamp[rejected].tolist()
+    if omitted:
+        print("Excluded off-grid Binance records", len(omitted))
+    raw = raw.loc[~rejected]
     df = clean(raw.iloc[:, :6].set_axis(["timestamp", *COLS], axis=1))
     if df.volume.isna().any():
         raise ValueError("Missing exchange volume")
     limit = day + (DAY if daily else pd.offsets.MonthBegin())
     if df.empty or df.index.min() < day or df.index.max() >= limit:
         raise ValueError("Wrong archive interval")
-    return df, {"url": url, "sha256": expected}
+    return df, {"url": url, "sha256": expected, "excluded_timestamps": omitted}
 
 
 def import_csv(paths):

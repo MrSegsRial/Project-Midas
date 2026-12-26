@@ -178,7 +178,11 @@ def trees(c, x, y, blocks, out, tracker, rounds, bench=False):
             "nthread": 2,
             "device": tracker.device,
         }
-        m = xgb.train(params, xgb.DMatrix(x[fit], label=y[fit]), num_boost_round=rounds)
+        m = xgb.train(
+            params,
+            xgb.DMatrix(x[fit], label=y[fit], weight=c.get("_weights")),
+            num_boost_round=rounds,
+        )
         if tracker.device == "cuda" and '"device":"cuda' not in m.save_config():
             raise RuntimeError("SCOUT fell back to CPU")
         pv = m.predict(xgb.DMatrix(x[val]))
@@ -231,9 +235,9 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
         seal(out)
         tracker.event("ALL", "using completed fold")
         return
-    blocks = split(df, left, right)
+    blocks = c.get("_blocks") or split(df, left, right)
     fit, _val, stack, cal, test = blocks
-    feature_names = predictors(df)
+    feature_names = c.get("_columns") or predictors(df)
     x = df[feature_names].to_numpy(dtype="float32")
     y = labels(df, cost(c, asset))
     for ix in (fit, stack):
@@ -252,7 +256,15 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
         )
     for n in ["ORACLE", "PROPHET"]:
         r, w, p = sequence(
-            n, c, xs, y, blocks, c["width"], 1 if trial else c["epochs"], out, tracker
+            n,
+            c,
+            xs,
+            y,
+            blocks,
+            c.get(n, c["width"]),
+            1 if trial else c["epochs"],
+            out,
+            tracker,
         )
         timing.append(r)
         raw[n] = p
@@ -281,6 +293,9 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
             "asset": asset,
             "features": feature_names,
             "seq": c["seq"],
+            "layers": c.get("layers", 2),
+            "heads": c.get("heads", 4),
+            "schema": c.get("_schema", "v0.3"),
             "temperature": temps,
             "confidence": c["confidence"],
             "order": ["SELL", "WAIT", "BUY"],
@@ -331,6 +346,16 @@ def run_fold(c, asset, df, left, right, out, tracker, trial):
         for j in range(3):
             pred[f"{name}_{j}"] = scoring[name][:, j]
             pred[f"{name}_raw_{j}"] = raw[name][2][:, j]
+    if "_schema" in c:
+        errors_val = np.array([r["validation_loss"] for r in timing])
+        blend = np.exp(-errors_val)
+        blend /= blend.sum()
+        for method, alpha in [("Average", np.ones(3) / 3), ("Weighted", blend)]:
+            for j in range(3):
+                pred[f"{method}_{j}"] = sum(
+                    a * raw[n][2][:, j] for a, n in zip(alpha, NAMES[:3])
+                )
+        pred["disagreement"] = np.stack([raw[n][2] for n in NAMES[:3]]).std(0).mean(1)
     pred["majority"] = np.bincount(y[fit]).argmax()
     write_parquet(pred, out / "predictions.parquet")
     cuts = {

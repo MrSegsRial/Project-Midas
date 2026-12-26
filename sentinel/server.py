@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .db import connect, iso
+from .db import connect, iso, epoch
 from .providers import SERIES
 
 LABELS = {
@@ -75,23 +75,76 @@ def payload(db, root, params):
         ORDER BY day DESC,kind LIMIT 13 OFFSET :offset""")
     trends = []
     for series in SERIES:
+        if series == "DFEDTAR" and day > "2008-12-15":
+            continue
+        age_limit = (
+            180
+            if series == "A191RL1Q225SBEA"
+            else 14
+            if series in ("ICSA", "DGS2", "DGS10", "DFEDTARU")
+            else 85
+        )
         data = db.execute(
             """SELECT day,value,units,available FROM observations WHERE series=? AND available<=?
           AND source='FRED' ORDER BY day DESC,available DESC LIMIT 4""",
             (series, cut),
         ).fetchall()
         if not data:
+            if not replay:
+                trends.append(
+                    dict(
+                        label=LABELS[series],
+                        series=series,
+                        value=None,
+                        units="",
+                        day="unavailable",
+                        change=None,
+                    )
+                )
             continue
         latest = data[0]
         other = next((r for r in data if r["day"] != latest["day"]), None)
         trends.append(
             dict(
                 latest,
-                label=LABELS[series],
+                label=LABELS[series]
+                + (
+                    " · stale"
+                    if (cut - epoch(latest["day"] + "T00:00:00Z")) > 86400 * age_limit
+                    else " · cached"
+                    if now - latest["available"] > 86400
+                    else " · current"
+                ),
                 series=series,
                 change=latest["value"] - other["value"] if other else None,
             )
         )
+    for code, label in {
+        "CUSR0000SA0": "CPI",
+        "CUSR0000SA0L1E": "Core CPI",
+        "CES0000000001": "Payrolls",
+        "LNS14000000": "Unemployment",
+        "WPSFD4": "PPI",
+    }.items():
+        row = db.execute(
+            "SELECT day,value,units,available FROM observations WHERE source='BLS_API' AND series=? AND available<=? ORDER BY day DESC,available DESC LIMIT 1",
+            (code, cut),
+        ).fetchone()
+        if row:
+            trends.append(
+                dict(
+                    row,
+                    label=label
+                    + " · BLS API snapshot"
+                    + (
+                        " · stale"
+                        if cut - epoch(row["day"] + "T00:00:00Z") > 85 * 86400
+                        else ""
+                    ),
+                    series=code,
+                    change=None,
+                )
+            )
     groups = {}
     for asset in ("BTCUSDT", "XAUUSD", "EURUSD", "ETHUSDT"):
         path = root / (asset + ".json")
@@ -128,7 +181,14 @@ def serve(root, port=8765, show=False, active=False):
             ):
                 return self.send_error(403)
             mime = "text/html"
-            if url.path == "/":
+            if url.path == "/lab.json":
+                from lab import listing
+
+                mime = "application/json"
+                body = json.dumps(listing()).encode()
+            elif url.path == "/lab":
+                body = Path(__file__).with_name("lab.html").read_bytes()
+            elif url.path == "/":
                 body = Path(__file__).with_name("dashboard.html").read_bytes()
                 if not comparison.exists():
                     body = body.replace(b'href="/comparison"', b"hidden")

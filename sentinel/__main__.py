@@ -47,6 +47,11 @@ def main():
         restore(root)
     db = connect(root)
 
+    if args.action in ("collect", "watch", "start"):
+        from .guard import lease
+
+        lock = lease(root)
+
     def poll():
         while True:
             collect(

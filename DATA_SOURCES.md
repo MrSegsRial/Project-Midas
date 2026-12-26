@@ -1,3 +1,9 @@
+# v0.5 additions
+
+Binance Vision monthly spot OHLCV uses exchange checksums and millisecond or microsecond epochs. Dukascopy bid OHLCV via dukascopy-node uses local Parquet hashes and source CSV hashes. Excluded off-grid epochs are listed in monthly metadata. See coverage-v05.json for inclusive start date, exclusive end, partitions, rows and absent clock minutes including closures. Rerun history.py for a session-aware report. The original tick and hourly audit findings remain relevant.
+
+If a BLS archive request fails, try the official [BLS Public Data API](https://www.bls.gov/developers/) series endpoint once per series per day. Cache observations with retrieval timestamps and separate source labels. No website permission is bypassed. No new original consensus source was established. The obsolete DFEDTAR series is hidden after December 15, 2008. See ASCENSION.md for diagnostics.
+
 # SENTINEL sources and time conventions
 
 [Verification](VERIFICATION.md) records measured coverage. Provider availability, calendars and vintage histories change. Data are for research. Verify the source release before using an individual figure.
