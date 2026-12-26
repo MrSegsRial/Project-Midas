@@ -53,6 +53,9 @@ def launch():
             else:
                 prepare(c, sym, end, snaps / sym)
         return
+    import os
+
+    os.environ["NVIDIA_TF32_OVERRIDE"] = "0"
     import torch
 
     from engine import Progress, hardware, run_fold

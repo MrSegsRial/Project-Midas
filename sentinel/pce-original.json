@@ -1,0 +1,222 @@
+[
+  {
+    "day": "2023-01-27",
+    "anchor": 1674826200,
+    "PCE": 0.1,
+    "CORE_PCE": 0.3,
+    "period": "December 2022",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-december-2022",
+    "retrieved": 1798300289,
+    "sha256": "1ac4d4f114cb9dd26062ae7ebeccc0a4e1368ce9ef04f4ccd88505002fd740b1"
+  },
+  {
+    "day": "2023-02-24",
+    "anchor": 1677245400,
+    "PCE": 0.6,
+    "CORE_PCE": 0.6,
+    "period": "January 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-january-2023",
+    "retrieved": 1798300291,
+    "sha256": "0e601b93d407ff6758aac140a44d63189fbac2d9c9c02c5260e14a8141b9a3a9"
+  },
+  {
+    "day": "2023-03-31",
+    "anchor": 1680265800,
+    "PCE": 0.3,
+    "CORE_PCE": 0.3,
+    "period": "February 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-february-2023",
+    "retrieved": 1798300293,
+    "sha256": "d4447a7b48ab49c65bab1b7ccbbd41e9663a601b3a2ff92fbf77421fadb9b820"
+  },
+  {
+    "day": "2023-04-28",
+    "anchor": 1682685000,
+    "PCE": 0.1,
+    "CORE_PCE": 0.3,
+    "period": "March 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-march-2023",
+    "retrieved": 1798300295,
+    "sha256": "e47085d0dc2ee59b25eeeaecfccb106f109941b4b2f19c95ef8af75fdf92e5a9"
+  },
+  {
+    "day": "2023-05-26",
+    "anchor": 1685104200,
+    "PCE": 0.4,
+    "CORE_PCE": 0.4,
+    "period": "April 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-april-2023",
+    "retrieved": 1798300297,
+    "sha256": "0d9f243e8f59abb6f11bb552bceb23c2fe0b56317fb145451554cfcf83c58431"
+  },
+  {
+    "day": "2023-06-30",
+    "anchor": 1688128200,
+    "PCE": 0.1,
+    "CORE_PCE": 0.3,
+    "period": "May 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-may-2023",
+    "retrieved": 1798300299,
+    "sha256": "acfe8ac331e9bd4a115e225f8f5d4b06232c5161fabfd3985ee8ec1537e1ca22"
+  },
+  {
+    "day": "2023-07-28",
+    "anchor": 1690547400,
+    "PCE": 0.2,
+    "CORE_PCE": 0.2,
+    "period": "June 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-june-2023",
+    "retrieved": 1798300301,
+    "sha256": "1f15562ed41c9937cd13bbd4a740a87996e6a8d1de3d2b8ba6b2ebcbe4033b22"
+  },
+  {
+    "day": "2023-08-31",
+    "anchor": 1693485000,
+    "PCE": 0.2,
+    "CORE_PCE": 0.2,
+    "period": "July 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-july-2023",
+    "retrieved": 1798300302,
+    "sha256": "dd6720b20398dd6c60712cc4298b07776864ebf7a98bd7f35cd91692891b5fcb"
+  },
+  {
+    "day": "2023-09-29",
+    "anchor": 1695990600,
+    "PCE": 0.4,
+    "CORE_PCE": 0.1,
+    "period": "August 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-august-2023",
+    "retrieved": 1798300304,
+    "sha256": "b7c49208485e34baf77c9b3949f0837b33dea03c54830dbb921bb1df09729aea"
+  },
+  {
+    "day": "2023-10-27",
+    "anchor": 1698409800,
+    "PCE": 0.4,
+    "CORE_PCE": 0.3,
+    "period": "September 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-september-2023",
+    "retrieved": 1798300306,
+    "sha256": "8495a773a1ba67ab6955d86ed018d324728d9f82a62b02d983317964857f0953"
+  },
+  {
+    "day": "2023-12-22",
+    "anchor": 1703251800,
+    "PCE": -0.1,
+    "CORE_PCE": 0.1,
+    "period": "November 2023",
+    "url": "https://www.bea.gov/news/2023/personal-income-and-outlays-november-2023",
+    "retrieved": 1798300309,
+    "sha256": "b8587cc6a11669a7623419f5be20b3fc4a368faca2ba50532fef60e9a08d8ce3"
+  },
+  {
+    "day": "2024-01-26",
+    "anchor": 1706275800,
+    "PCE": 0.2,
+    "CORE_PCE": 0.2,
+    "period": "December 2023",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-december-2023",
+    "retrieved": 1798300311,
+    "sha256": "8e9d99e342d95be022dc98bf8754d6cb844901049247e0006b63d07efc2dbfb0"
+  },
+  {
+    "day": "2024-02-29",
+    "anchor": 1709213400,
+    "PCE": 0.3,
+    "CORE_PCE": 0.4,
+    "period": "January 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-january-2024",
+    "retrieved": 1798300312,
+    "sha256": "2cf22d16631e44a5c756359a4bb30c527bb22b6ce3450395a1f536c727c0b1f7"
+  },
+  {
+    "day": "2024-03-29",
+    "anchor": 1711715400,
+    "PCE": 0.3,
+    "CORE_PCE": 0.3,
+    "period": "February 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-february-2024",
+    "retrieved": 1798300314,
+    "sha256": "d1b346a0af83b9eeb02ea337db5c155c66ceeab5feb95f665fd96865d7d91124"
+  },
+  {
+    "day": "2024-04-26",
+    "anchor": 1714134600,
+    "PCE": 0.3,
+    "CORE_PCE": 0.3,
+    "period": "March 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-march-2024",
+    "retrieved": 1798300316,
+    "sha256": "bf01dc8aaf718e212f9fab8f18eb0d203a445c58006d7246f607ef7035b66803"
+  },
+  {
+    "day": "2024-05-31",
+    "anchor": 1717158600,
+    "PCE": 0.3,
+    "CORE_PCE": 0.2,
+    "period": "April 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-april-2024",
+    "retrieved": 1798300318,
+    "sha256": "6c7f36da24b844b9c532b1e54fce9a9175e8aeebcabe763bf49f88c0a7e58f80"
+  },
+  {
+    "day": "2024-07-26",
+    "anchor": 1721997000,
+    "PCE": 0.1,
+    "CORE_PCE": 0.2,
+    "period": "June 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-june-2024",
+    "retrieved": 1798300321,
+    "sha256": "bf2521a1c4976afc295d99c2fdb89933e969b25b7fc1fc162bf87608b0b2480f"
+  },
+  {
+    "day": "2024-08-30",
+    "anchor": 1725021000,
+    "PCE": 0.2,
+    "CORE_PCE": 0.2,
+    "period": "July 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-july-2024",
+    "retrieved": 1798300323,
+    "sha256": "921119edba184a2c01b7146d3d37704c88e2feb6c2138f765208247403134f31"
+  },
+  {
+    "day": "2024-09-27",
+    "anchor": 1727440200,
+    "PCE": 0.1,
+    "CORE_PCE": 0.1,
+    "period": "August 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-august-2024",
+    "retrieved": 1798300324,
+    "sha256": "1b2a1e1f79074af30686a2bd180c57eceeae7cfbf5a1ef733797cdb77dd487d6"
+  },
+  {
+    "day": "2024-10-31",
+    "anchor": 1730377800,
+    "PCE": 0.2,
+    "CORE_PCE": 0.3,
+    "period": "September 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-september-2024",
+    "retrieved": 1798300326,
+    "sha256": "65ccf6b00bf8283fe256b619aa43559c1c0f784d8f6d8c30ef1f5e34f869380d"
+  },
+  {
+    "day": "2024-11-27",
+    "anchor": 1732719600,
+    "PCE": 0.2,
+    "CORE_PCE": 0.3,
+    "period": "October 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-october-2024",
+    "retrieved": 1798300328,
+    "sha256": "bb921cf201e333f3b87bd1dad9d250b9c7b0700dcc5990323b5d7241d68b2484"
+  },
+  {
+    "day": "2024-12-20",
+    "anchor": 1734701400,
+    "PCE": 0.1,
+    "CORE_PCE": 0.1,
+    "period": "November 2024",
+    "url": "https://www.bea.gov/news/2024/personal-income-and-outlays-november-2024",
+    "retrieved": 1798300330,
+    "sha256": "4a3374532f1765d28c88b7899eaaf8e8d6d39db17179dda615c603acdb1c6b5c"
+  }
+]

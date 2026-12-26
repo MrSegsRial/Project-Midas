@@ -42,7 +42,13 @@ def build(job, root=Path("runs/sentinel/training")):
         payload["forecasts"][str(int(r.Index.timestamp()))] = [
             [round(getattr(r, k + "_" + str(j)), 6) for j in range(3)] for k in models
         ]
-    db = sqlite3.connect("file:runs/sentinel/sentinel.sqlite?mode=ro", uri=True)
+    payload["width"] = c.get("atlas_options", {}).get("width", 0.25)
+    db = sqlite3.connect(
+        (root.parent / "sentinel.sqlite").resolve().as_uri() + "?mode=ro"
+        if (root.parent / "sentinel.sqlite").exists()
+        else "file:runs/sentinel/sentinel.sqlite?mode=ro",
+        uri=True,
+    )
     events = db.execute(
         "select available,kind from releases join events on event=id where available between ? and ?",
         (int(bars.index[0].timestamp()), int(bars.index[-1].timestamp())),

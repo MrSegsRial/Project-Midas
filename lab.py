@@ -67,6 +67,8 @@ def transfer(src):
             verify(target)
             if read(target / "hashes.json") != read(job / "hashes.json"):
                 raise ValueError("ID collision")
+            if (job / "atlas.json").exists() and not (target / "atlas.json").exists():
+                shutil.copyfile(job / "atlas.json", target / "atlas.json")
             continue
         (target / "bundle").mkdir(parents=True)
         for p in [

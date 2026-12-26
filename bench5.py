@@ -7,6 +7,7 @@ import numpy as np
 
 
 def measure(path):
+    cpu_start = time.process_time()
     b = Bundle(path)
     payload = json.loads((path / "example.json").read_text())
     m = b.meta
@@ -39,7 +40,33 @@ def measure(path):
 
         result["peak_KiB_linux"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     except ImportError:
-        pass
+        import ctypes
+
+        if hasattr(ctypes, "windll"):
+
+            class Memory(ctypes.Structure):
+                _fields_ = [("size", ctypes.c_uint32), ("faults", ctypes.c_uint32)] + [
+                    (k, ctypes.c_size_t)
+                    for k in (
+                        "peak",
+                        "working",
+                        "peak_paged",
+                        "paged",
+                        "peak_nonpaged",
+                        "nonpaged",
+                        "pagefile",
+                        "peak_pagefile",
+                    )
+                ]
+
+            mem = Memory()
+            mem.size = ctypes.sizeof(mem)
+            if ctypes.windll.psapi.GetProcessMemoryInfo(
+                ctypes.c_void_p(-1), ctypes.byref(mem), mem.size
+            ):
+                result["peak_KiB_windows"] = mem.peak / 1024
+    result["cpu_seconds"] = time.process_time() - cpu_start
+    result["disk_free_MiB"] = __import__("shutil").disk_usage(path).free // 2**20
     print(json.dumps(result))
 
 

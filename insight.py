@@ -1,6 +1,6 @@
 """Progressive research runner. No cloud or account API."""
 
-import argparse, json, os, sys, time, zipfile, sqlite3
+import argparse, json, os, time, zipfile, sqlite3
 from pathlib import Path
 from contextlib import contextmanager
 
@@ -128,7 +128,11 @@ def run():
     if a.stage == "9":
         if not a.job:
             p.error("pass --job runs/lab/...")
-        return main(["6", "--job", a.job])
+        result = main(["6", "--job", a.job])
+        from portable import run as check
+
+        check(Path(a.job), Path(a.data or "runs/sentinel/training"), False)
+        return result
     choices = cfg["stages"][a.stage]
     key = a.variant or next(iter(choices))
     if key not in choices:
@@ -144,7 +148,7 @@ def run():
     args = ["0"] if a.stage == "0" or a.cpu else ["4", "--size", size]
     if a.cpu:
         args += ["--cpu"]
-    if a.years:
+    if a.years is not None:
         args += ["--years", str(a.years)]
     if a.data:
         args += ["--data", a.data]

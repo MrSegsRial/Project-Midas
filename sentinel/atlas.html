@@ -583,7 +583,7 @@
                 X - dx / 2,
                 y(e),
                 dx + 1,
-                y(e + sgn * rem * r.zones_high_width * 4) - y(e),
+                y(e + sgn * rem * r.zones_high_width / (D.width ?? .25)) - y(e),
                 "#b296f456",
               );
           }
