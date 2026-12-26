@@ -1,3 +1,21 @@
+MIDAS v0.6   •   OPERATION INSIGHT
+
+Windows Lite
+Extract the entire ZIP to a new folder. Use Python 3.12 x64 on PATH.
+Run INSTALL_SENTINEL.bat once, then RUN_INSIGHT.bat.
+Select ATLAS for the historical replay. Select Training Lab to compare CPU runs.
+For optional NumPy inference, follow INSIGHT.md.
+The replay and trading ledgers are historical simulations.
+
+GPU or source
+Read GPU.md before running anything. The default configuration refuses paid
+training until an all-in hourly estimate is set. Only an explicit free_compute
+setting permits a zero rate on a GPU. The provider controls billing.
+Source and GPU archives intentionally omit the original market snapshots.
+Use migrate.py to verify and reuse the data.
+
+Earlier release instructions follow.
+
 MIDAS v0.5   Operation Ascension
 Extract all, install Python 3.12 x64 with Add to PATH, then double-click
 INSTALL_SENTINEL.bat and RUN_SENTINEL.bat. Choose 1 and click Training Lab.

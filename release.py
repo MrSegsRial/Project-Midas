@@ -29,12 +29,13 @@ def pack(destination):
             "ATLAS.md",
             "INSIGHT.md",
             "RESEARCH_FINDINGS.md",
+            "audit-results.txt",
             "RUN_INSIGHT.bat",
             "monitor.py",
             "README.md",
         ]
     )
-    for jid in ["543825d587b7f6", "c20cf1e559dc03", "eaaae6fe41d6d7"]:
+    for jid in ["543825d587b7f6", "d826d6dce4a184", "c20cf1e559dc03", "eaaae6fe41d6d7"]:
         job = Path("runs/lab/0-BTCUSDT-combined-" + jid)
         verify(job)
         lite.update(

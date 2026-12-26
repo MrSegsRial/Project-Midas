@@ -7,24 +7,24 @@ body{background:#0e1215;color:#eef2f1;font:14px/1.6 system-ui;max-width:1180px;m
 <h1>Training Lab</h1><p>Historical experiments · refresh every 5 seconds · estimated compute only</p>
 <select id="jobs" aria-label="Experiment"></select>
 <section id="detail"></section><section><h2>Learning curves</h2><p>Training in teal · validation in gold · dots represent saved epochs</p><div id="chart"></div></section>
-<section><h2>Model comparison</h2><div id="models"></div></section>
+<section><h2>Model comparison</h2><div id="models" style="overflow:auto"></div></section>
 <script>
 const $=id=>document.getElementById(id),fmt=x=>typeof x=='number'?+x.toFixed(5):String(x??'—').replace(/[&<>]/g,'')
 async function draw(){
  const list=await (await fetch('/lab.json')).json(),id=$('jobs').value
- $('jobs').replaceChildren(...list.map(j=>new Option(j.id,j.id)))
+ $('jobs').replaceChildren(...list.map(j=>new Option((j.spec.config.experiment||'v0.5')+' · '+j.id,j.id)))
  const j=list.find(j=>j.id===id)||list[0]
  if(!j){$('detail').textContent='No experiments yet. Import a runs/lab folder or run the CPU smoke test.';return}
  $('jobs').value=j.id
  let s=j.status,c=j.spec.config
- $('detail').innerHTML='<b>'+fmt(s.model)+' · '+fmt(s.status)+'</b> · '+fmt(c.mode)+' · '+fmt(c.layers)+' layers · '+fmt(c.heads)+' heads<p>'+Object.entries(s).map(([k,v])=>fmt(k)+' '+fmt(v)).join(' &nbsp; / &nbsp; ')+'</p>'+j.history.filter(x=>x.parameters).map(x=>fmt(x.model)+' · '+fmt(x.parameters)+' parameters').join(' / ')
+ $('detail').innerHTML='<b>'+fmt(s.model)+' · '+fmt(s.status)+'</b> · '+fmt(c.mode)+' · '+fmt(c.seq)+' bars · '+fmt(c.layers)+' layers · '+fmt(c.heads)+' heads<p>'+Object.entries(s).map(([k,v])=>fmt(k)+' '+fmt(v)).join(' &nbsp; / &nbsp; ')+'</p>'+j.history.filter(x=>x.parameters).map(x=>fmt(x.model)+' · '+fmt(x.parameters)+' parameters').join(' / ')
  $('chart').innerHTML=['ORACLE','PROPHET'].map(n=>{
  let rows=j.history.filter(x=>x.model.startsWith(n)&&x.train_loss!=null),last=rows.at(-1)
  if(!last)return ''
  const max=Math.max(...rows.flatMap(x=>[x.train_loss,x.validation_loss]))*1.1
  return '<b>'+n+'</b> · epoch '+fmt(last.epoch)+' · train '+fmt(last.train_loss)+' · validation '+fmt(last.validation_loss)+' · gap '+fmt(last.validation_loss-last.train_loss)+' · validation accuracy '+fmt(last.validation_accuracy)+(rows.length>1&&last.validation_loss>rows.at(-2).validation_loss&&last.train_loss<rows.at(-2).train_loss?' · Possible overfit':'')+'<svg viewBox="0 0 800 100">'+['train_loss','validation_loss'].map((k,i)=>{let pts=rows.map((r,t)=>[8+t*780/Math.max(1,rows.length-1),97-r[k]*94/max]),color=['#51cfb2','#f1c579'][i];return '<polyline fill="none" stroke="'+color+'" points="'+pts.join(' ')+'"/>'+pts.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="'+color+'"/>').join('')}).join('')+'</svg>'
  }).join('')
- $('models').innerHTML='<table><tr><th>Model</th><th>Accuracy</th><th>Log loss</th><th>Trades</th><th>Simulated net</th></tr>'+Object.entries(j.results).map(([n,r])=>'<tr><td>'+fmt(n)+'</td><td>'+fmt(r.accuracy*100)+'%<i style="width:'+Number(r.accuracy*100)+'%"></i></td><td>'+fmt(r.loss)+'</td><td>'+fmt(r.trades)+'</td><td>'+fmt(r.net*100)+'%</td></tr>').join('')+'</table>'
+ $('models').innerHTML='<table><tr><th>Model</th><th>Accuracy</th><th>Balanced</th><th>Accepted S / W / B</th><th>Log loss</th><th>Trades</th><th>Simulated net</th></tr>'+Object.entries(j.results).map(([n,r])=>'<tr><td>'+fmt(n)+'</td><td>'+fmt(r.accuracy*100)+'%<i style="width:'+Number(r.accuracy*100)+'%"></i></td><td>'+fmt(r.balanced*100)+'%</td><td>'+fmt(r.accepted?.join(' / '))+'</td><td>'+fmt(r.loss)+'</td><td>'+fmt(r.trades)+'</td><td>'+fmt(r.net*100)+'%</td></tr>').join('')+'</table>'
 }
 $('jobs').onchange=draw;draw();setInterval(draw,5000)
 </script>

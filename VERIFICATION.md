@@ -1,3 +1,49 @@
+# Insight v0.6 • Verification
+
+## Scope
+
+Linux cloud CPU only, PyTorch 2.7.1+cpu, XGBoost 3.0.4. No GPU rental, trader credentials, orders or 2026 market prices. The RTX results are independent remeasurements from user-supplied historical files. No GPU training was performed here. See [archived experiment diagnosis](RESEARCH_FINDINGS.md) and audit-results.txt.
+
+- 52 tests passed with python -m unittest discover, including 35 inherited tests and 17 new tests. They cover feature prefix invariance, confirmation time, incomplete weeks, missing intervals, label boundaries, target path consistency, optional market expiry, embargo timezone checks, fit-only class weights, budgets, absence of CUDA, class order, portable GRU and sinusoidal Transformer parity and epoch recovery.
+- Verified 538 allowlisted migration files locally. In a clean GPU package, migration imported six files from the v0.5 GPU ZIP, verified and skipped the second copy, and regenerated the same BTC training manifest SHA-256 (8d8ae1d655329d05ed71c40199d8c0045d8f7033aa21a9fdee1517f6e818c511). BTC had 70,175 decision rows and gold 47,269 before final eligibility filters. Gold cannot supply continuous 24-hour labels on this snapshot. Prior market coverage is listed below.
+- The optional BEA dataset used 22 out of 24 candidate releases from 2023–24. October 2023 and May 2024 reference months gave changes smaller than 0.1 percent, so the entire pairs were omitted. No consensus values were imputed. The 23,092 BTC first-fold fit rows moved from zero PCE coverage to all rows with a non-stale latest value. Only three distinct last values were observed. This measures availability, not predictive value.
+- A tiny ETH feed trial exported 2,975 eligible December 2025 UTC closes from verified partitions. The midnight boundary was excluded. Other optional external feeds were not acquired.
+- Tested ATLAS navigation, rendering, zoom buttons, replay, timeframe changes, indicator toggles and navigation back to Training Lab in headless Chromium, including a 380 px viewport. No browser errors were observed. No physical Windows, N4020, Kaggle or CUDA testing here.
+
+## Small real-data experiments
+
+CPU smoke only. Six boosting rounds, two neural layers of width 16, one epoch, seed 42. The five blocks contained 1,536 fit, 384 early stopping, 768 stacking, 384 calibration and 512 evaluation observations. All runs used combined BTC features, one-hour labels and the same 512 decisions from March 26 at 14:45 through March 31 at 22:30 UTC in 2025. Always WAIT scored 50.59%. These figures cannot be compared as a performance ranking against full GPU folds.
+
+| MIDAS | Accuracy | Balanced | Log loss | Trades | Net | Wall seconds | Peak RSS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Reference, 8 bars | 50.59% | 33.33% | 1.0952 | 0 | 0% | 15.93 | 777 MiB |
+| Add structure only, 8 bars | 49.02% | 33.35% | 1.0435 | 2 | −0.24% | 21.04 | 863 MiB |
+| Integration, 32 bars | 50.59% | 33.33% | 1.0568 | 0 | 0% | 29.54 | 1,135 MiB |
+
+The reference reproduced the existing v0.5 CPU predictions exactly across raw and calibrated SCOUT, ORACLE, PROPHET and MIDAS. The structure trial lowered log loss and reduced accuracy. Both trades closed on the same UTC date. The integration run also changed cell, positions, loss and tasks. It cannot isolate an ATLAS effect. Its MIDAS argmax was always WAIT. Do not infer profitability.
+
+All three jobs completed portable verification. Largest probability differences were 8.85e−8, 1.04e−7 and 2.00e−7 respectively (rounded upward). The unchanged tolerance is 2e−5 absolute. Re-running completed jobs verified their receipts and skipped training. The integration fixture predates a later CLI-only free-compute change, so a new source hash can generate a new ID. The one-command results ZIP passed a CRC test.
+
+The integration model bundle used 412,281 bytes including a redundant historical example. bench5.py observed 28.5 MiB peak Linux RSS. Forty local repetitions on the cloud CPU gave these timings on prepared inputs. The Lite copy omits the redundant example.
+
+| Operation | Median ms | P95 ms |
+|---|---:|---:|
+| Vectorize | 0.75 | 1.85 |
+| SCOUT | 0.15 | 1.40 |
+| ORACLE | 7.48 | 19.65 |
+| PROPHET | 1.02 | 4.46 |
+| All including MIDAS | 11.72 | 38.04 |
+
+A separate cached reconstruction from verified market and input files took 1.22 s including loading, 1.42 s through 24 parity checks. These are cloud measurements. The optional FP16 storage candidate failed at 0.00021673 and was rejected. Full-precision weights remain the distributable model.
+
+## Limits
+
+GPU support relies on runtime probes. Hardware throughput, AMP stability, VRAM estimates and recovery from a physical CUDA OOM need device tests. The earlier NVIDIA_TF32_OVERRIDE=0 success is user-reported. This release disables TF32 before initialization and via backend flags. GPU vs CPU kernel arithmetic is a plausible mechanism, without an isolated hardware reproduction. Reported spending is an estimate, never a provider cutoff.
+
+The protocols are implemented, but the complete ablation sweep, multiple seeds, longer contexts on rented hardware and prospective evaluation remain outstanding. Weekly and daily ATLAS require complete constituents. The cache is keyed by whole snapshots. Streaming indicator state, write-once external records, automatic provider integrations for optional third-party feeds and physical laptop tuning remain open. No automatic retraining, deployment or live trading.
+
+---
+
 # Ascension v0.5 • Phase 1 evidence
 
 All work ran on cloud CPU with PyTorch 2.7.1+cpu. No GPU, trading account, automated billing control or market data for 2026 were used. No new physical laptop timings were measured. The user reported approximately 18.3 MB idle Python memory and 6.7 MiB data for v0.4.

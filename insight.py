@@ -9,7 +9,11 @@ os.environ["NVIDIA_TF32_OVERRIDE"] = "0"
 
 def budget(cfg, used, cpu):
     rate = 0 if cpu else cfg["hourly_usd"]
-    if not cpu and (rate is None or not 0 < rate < 100):
+    if not cpu and (
+        rate is None
+        or not 0 <= rate < 100
+        or (rate == 0 and cfg.get("free_compute") is not True)
+    ):
         raise ValueError(
             "Set hourly_usd once in insight.json to the actual all-in rate"
         )
@@ -148,6 +152,8 @@ def run():
     args = ["0"] if a.stage == "0" or a.cpu else ["4", "--size", size]
     if a.cpu:
         args += ["--cpu"]
+    elif cfg.get("free_compute") is True and cfg["hourly_usd"] == 0:
+        args += ["--free-compute"]
     if a.years is not None:
         args += ["--years", str(a.years)]
     if a.data:

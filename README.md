@@ -1,3 +1,15 @@
+# MIDAS v0.6 • Operation Insight
+
+**Historical trading research only.** The 2025 results are development data. The 2026 market holdout stays sealed. Nothing here provisions a GPU, sends a trade or promotes a model.
+
+[Windows Lite](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.6/MIDAS_v0.6_Lite.zip) · [GPU package](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.6/MIDAS_v0.6_GPU.zip) · [Complete source](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.6/MIDAS_v0.6_Source.zip) · [SHA-256](https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.6/MIDAS_v0.6_SHA256.txt)
+
+Start with **Lite** on the N4020. Extract into a fresh directory, install 64-bit Python 3.12 on PATH and run INSTALL_SENTINEL.bat followed by RUN_INSIGHT.bat. Open ATLAS for a bounded historical replay. Training Lab includes CPU smoke results. Use [GPU.md](GPU.md) for a separate training workstation. Source and GPU reuse existing snapshots with [verified migration](INSIGHT.md) instead of shipping another copy of the price archive.
+
+Read the [GPU diagnosis](RESEARCH_FINDINGS.md), [verification record](VERIFICATION.md), [research controls](INSIGHT.md) and [ATLAS definitions](ATLAS.md). For the original expanded data use [v0.5 Complete](https://github.com/MrSegsRial/Project-Midas/archive/refs/heads/complete-v0.5.zip). Earlier instructions below apply to their named releases.
+
+---
+
 # MIDAS v0.5 • Operation Ascension
 
 [Download Lite for Windows](https://github.com/MrSegsRial/Project-Midas/raw/refs/heads/feature/ascension-v0.5/MIDAS_v0.5_Lite.zip) · [Complete source ZIP](https://github.com/MrSegsRial/Project-Midas/archive/refs/heads/feature/ascension-v0.5.zip) · [Verification](VERIFICATION.md)

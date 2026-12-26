@@ -1,3 +1,148 @@
+# Insight v0.6 • GPU and CPU guide
+
+This software does not rent or stop instances, handle provider credentials or place orders. Use an already authorized environment. **Stopping Python does not end Vast.ai billing.** Check actual charges and terminate unused resources in the provider console. A paid run is optional.
+
+## 1. Prepare
+
+In an existing Linux terminal with Python 3.11 or 3.12, a compatible CUDA PyTorch 2.7+ image, venv and unzip, download the small package directly. A CPU host can use the same ZIP. Work in a new directory.
+
+```bash
+mkdir -p ~/midas06 && cd ~/midas06
+URL=https://raw.githubusercontent.com/MrSegsRial/Project-Midas/downloads-v0.6
+curl -fL --retry 3 "$URL/MIDAS_v0.6_GPU.zip" -o MIDAS_v0.6_GPU.zip
+curl -fL --retry 3 "$URL/MIDAS_v0.6_SHA256.txt" -o sums.txt
+grep 'MIDAS_v0.6_GPU.zip$' sums.txt | sha256sum -c -
+unzip -q MIDAS_v0.6_GPU.zip
+cd MIDAS06-GPU
+```
+
+If using Windows to upload instead, open PowerShell in Downloads. Enter the host and port shown in your existing SSH connection details. Keep this shell for the return transfer. This example assumes root and a writable /workspace on that Linux instance.
+
+```powershell
+$RemoteHost = Read-Host "SSH host"
+$Port = Read-Host "SSH port"
+scp -P $Port .\MIDAS_v0.6_GPU.zip "root@${RemoteHost}:/workspace/"
+ssh -p $Port "root@$RemoteHost"
+```
+
+```bash
+cd /workspace
+unzip -q MIDAS_v0.6_GPU.zip
+cd MIDAS06-GPU
+```
+
+**For CUDA**, run the following. setup_insight.sh checks the device, installs Python dependencies, runs offline tests, restores the checksum-verified original market files and prepares SENTINEL.
+
+```bash
+export CUDA_VISIBLE_DEVICES=0 NVIDIA_TF32_OVERRIDE=0 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+bash setup_insight.sh cuda
+source .venv-cuda/bin/activate
+python insight.py list
+```
+
+If you uploaded the original GPU ZIP too, replace the setup line with `bash setup_insight.sh cuda ../MIDAS_v0.5_GPU.zip`. With no local ZIP, migrate.py downloads the approximately 61 MiB original archive once. Already verified snapshots are reused. Allow several GB for dependencies, data, cache and experiments. Keep at least 10 GB free beyond the image for an initial GPU session.
+
+**CPU alternative** for workstation smoke tests only
+
+```bash
+bash setup_insight.sh cpu
+source .venv-cpu/bin/activate
+python insight.py 0 integration --cpu
+```
+
+**Kaggle** on a compatible Python and PyTorch image can use an extracted writable copy in /kaggle/working. Install requirements with `python -m pip install -r requirements-base.txt xgboost==3.0.4`. Then run `python migrate.py /kaggle/input/midas/MIDAS_v0.5_GPU.zip` with the actual attached path, `python -m sentinel prepare` and `python -m unittest discover`. Set CUDA_VISIBLE_DEVICES=0 and NVIDIA_TF32_OVERRIDE=0 before starting Python. The notebook must have the required files or internet access. Use an explicit zero rate only for free compute as described below.
+
+## 2. Configure one budget
+
+In the activated environment, enter the actual hourly total including expected charges, the amount already spent outside this ledger, and a per-command time limit. The cumulative cap defaults to USD 10. This is a local estimate with cooperative time checks. Allow margin for setup, transfers, idle time and non-interruptible operations. A process killed mid-run can leave a conservative reservation. Reconcile runs/compute.json against your bill before starting another session. Carry the ledger forward across machines or account for past spend in prior_usd once. Never count it twice.
+
+```bash
+python - <<'PY'
+import json
+from pathlib import Path
+p=Path('insight.json')
+c=json.loads(p.read_text())
+c['hourly_usd']=float(input('Actual all-in USD per hour, 0 only for free compute > '))
+c['free_compute']=c['hourly_usd']==0
+c['prior_usd']=float(input('Prior USD outside runs/compute.json > '))
+c['minutes']=float(input('Maximum minutes per job > '))
+p.write_text(json.dumps(c,indent=2))
+PY
+```
+
+## 3. Choose one command at a time
+
+Start with the compatibility test. Verify the detected GPU, TF32 off, whether FP16 was actually used, successful AMP updates, measured rows/s, peak memory and export errors. The name of the device does not determine eligibility. FP32 is used if the FP16 probe fails. The training job fails if XGBoost falls back unexpectedly. The 2e−5 absolute export tolerance is unchanged. Preserve the log if the run fails. Never bypass the check.
+
+```bash
+python insight.py 0 check
+python insight.py 0 integration
+```
+
+The second command exercises all ATLAS groups, GRU, sinusoidal positions, auxiliary tasks and competitors at smoke size. Review before more work. For a first paid comparison prioritize the medium reference on the same fold and seed. Every line below is an independent choice. Avoid running the entire list unattended.
+
+| Stage | Example command | Purpose |
+|---|---|---|
+| 1 | `python insight.py 1 medium-technical --fold 0 --seed 42` | Stage 4 reference |
+| 1 | `python insight.py 1 medium-combined --fold 0 --seed 42` | Add original SENTINEL |
+| 1 | `python insight.py 1 combined --fold 0 --seed 42` | Stage 2 reference |
+| 2 | `python insight.py 2 8` | Matched context control |
+| 2 | `python insight.py 2 32` | Eight hours of context |
+| 2 | `python insight.py 2 64` | Sixteen hours |
+| 2 | `python insight.py 2 96` | One day |
+| 3 | `python insight.py 3 weighted` | Compare with standard, balanced, focal, binary, volatility and multitask separately |
+| 4 | `python insight.py 4 structure` | Compare with control and then other groups individually |
+| 5 | `python insight.py 5 combined --data runs/with-pce/training` | Run python pce_archive.py prepare first |
+| 5 | `python insight.py 5 cross` | Prepare ETHUSDT.csv as in INSIGHT.md first |
+| 6 | `python insight.py 6 sine` | Compare with reference, gru and regularized |
+| 7 | `python insight.py 7 compare` | Independent and ensemble scores |
+| 8 | `python insight.py 8 walk --fold 1 --seed 43` | Repeat one fixed design across folds 0–3 and seeds 42, 43, 44 as budget allows |
+| 9 | `python insight.py 9 verify --job "$JOB"` | Rebuild 24 windows and compare exports against saved probabilities |
+
+Stages 2–8 default to **small** architecture. To hold size constant, set options.size to medium for those experiments. Use a separate config with --config to freeze the design before broader validation. Stage 8 does not inherit earlier winners. Check spec.json before combining jobs. Pass the same --data path to Stage 9 as during fitting. The stage number in the job folder belongs to the underlying v0.5 engine. See config.experiment for the v0.6 stage and variant.
+
+For a short benchmark, time Stage 0 once. It prints observed throughput. Do not extrapolate that result to full epochs without measuring them. CUDA memory recommendations are estimates. On a neural allocation failure the manager can retry a smaller batch under a new configuration ID. For Stage 0, CPU exhaustion or an XGBoost allocation error, stop and inspect memory. Try a smaller architecture or dataset. Jobs with changed settings never share checkpoints.
+
+## 4. Monitor, resume and return results
+
+A second shell can watch the current job. Change into the same project directory first. Inspect the printed ID, especially if several runs exist.
+
+```bash
+JOB=$(ls -td runs/lab/*/ | head -1)
+echo "$JOB"
+cat "$JOB/status.json"
+tail -f "$JOB/progress.jsonl"
+```
+
+Ctrl+C on tail ends monitoring only. To resume, repeat the exact training command with the same config, dataset and runs directory. Completed epochs and completed SCOUT models are reused. Incomplete tree fits restart. Completed receipts are checked and skipped. Copy the private runs directory securely before moving machines if resumption is required. Never resume untrusted checkpoints.
+
+After completion run the following from the activated training environment. Use the correct JOB path, and append --data to the verification and --root to replay for non-default datasets.
+
+```bash
+JOB=$(ls -td runs/lab/*/ | head -1)
+python insight.py 9 verify --job "$JOB"
+python replay_atlas.py "$JOB"
+python insight.py zip
+unzip -tq INSIGHT_RESULTS.zip
+sha256sum INSIGHT_RESULTS.zip
+cp INSIGHT_RESULTS.zip ~/MIDAS_RETURN.zip
+```
+
+The results ZIP includes portable weights, reports, predictions, comparison.json, optional replay and ledger. It excludes PyTorch checkpoints. Use the original PowerShell window for download and compare the SHA-256 against the server.
+
+```powershell
+scp -P $Port "root@${RemoteHost}:/root/MIDAS_RETURN.zip" .\INSIGHT_RESULTS.zip
+Get-FileHash .\INSIGHT_RESULTS.zip -Algorithm SHA256
+Expand-Archive .\INSIGHT_RESULTS.zip -DestinationPath .\MIDAS06-Lite\incoming\lab
+cd .\MIDAS06-Lite
+.\IMPORT_LAB.bat
+.\RUN_INSIGHT.bat
+```
+
+Verify the reports and model hashes locally. Close SSH with `exit`. In Vast.ai open Instances, identify the correct rental, destroy it only after saving required data, then confirm removal and inspect billing and any separate storage charges. The scripts cannot do this. On Kaggle save the output and stop the session.
+
+---
+
 # v0.5 GPU guide
 
 **No rental is authorized.** Proceed only after separate approval. Billing can continue after Ctrl+C, SSH disconnect, timeout or stopping the instance. Never rely on the script to stop billing.

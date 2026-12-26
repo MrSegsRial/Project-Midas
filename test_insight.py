@@ -154,6 +154,12 @@ class Research(unittest.TestCase):
         ):
             hardware("cuda")
 
+    def test_free_compute_opt_in(self):
+        cfg = dict(hourly_usd=0, prior_usd=0, minutes=5, budget_usd=10)
+        with self.assertRaises(ValueError):
+            budget(cfg, 0, False)
+        self.assertEqual(budget(dict(cfg, free_compute=True), 0, False), (0, 0, 5))
+
     def test_budget(self):
         c = dict(hourly_usd=2, prior_usd=3, minutes=120, budget_usd=10)
         self.assertEqual(budget(c, 6, False), (2, 9, 30))

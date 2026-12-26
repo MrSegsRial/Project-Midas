@@ -69,7 +69,7 @@ def guards(a):
         and 0 <= a.spent < a.budget
         and 0 < a.minutes < 10000
         and 0 <= a.rate < 100
-        and (a.rate or a.cpu)
+        and (a.rate or a.cpu or getattr(a, "free_compute", False))
     ):
         raise ValueError("set positive all-in hourly rate and remaining budget")
     return min(a.minutes, 60 * (a.budget - a.spent) / a.rate if a.rate else a.minutes)
@@ -127,6 +127,11 @@ def main(argv=None, overrides=None):
     for k in ("seed", "years", "horizon", "fold"):
         p.add_argument("--" + k, type=int)
     p.add_argument("--cpu", action="store_true")
+    p.add_argument(
+        "--free-compute",
+        action="store_true",
+        help="explicitly mark a no-cost GPU session",
+    )
     a = p.parse_args(argv)
     torch.set_num_threads(2)
     if a.stage == 6:

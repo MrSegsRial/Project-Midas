@@ -36,6 +36,8 @@ def listing():
                 results={
                     k: dict(
                         accuracy=v["metrics"]["accuracy"],
+                        balanced=v["metrics"]["balanced_accuracy"],
+                        accepted=v["metrics"].get("accepted_counts"),
                         loss=v["metrics"]["log_loss"],
                         trades=v["simulation"]["trades"],
                         net=v["simulation"]["net_return"],

@@ -1,3 +1,11 @@
+# v0.6 sources
+
+Use [INSIGHT.md](INSIGHT.md) for migration and feed commands. Existing monthly market partitions are unchanged. The six walk snapshots can be restored without the full historical archive. migration.json pins their hashes and those of the optional raw files. The original GPU ZIP SHA-256 is 482f61b81599148ee6d6f7e45cffe08e9f2fd5fe5ee780cb54dcf28742387dcf.
+
+The optional original [BEA releases](https://www.bea.gov/news/2024/personal-income-and-outlays-january-2024) are enumerated individually in sentinel/pce-original.json, alongside the retrieved page digest, reference month, embargo timestamp and two published percentage changes. Knowledge time is embargo plus one minute. No release time is inferred from a monthly observation. Revised values never replace first prints. Neither the BEA archive nor FRED provides a verified historical analyst consensus here. Keep surprise fields missing without a documented vintage.
+
+Optional CSV series use actual first public availability in UTC. Do not backdate final values, holiday closes, daily summaries, corrected data or later analyst estimates. SPY and QQQ are ETF proxies. A perpetual funding or open interest series is separate from spot volume. Verify instrument, frequency, units and redistribution rights before importing.
+
 # v0.5 additions
 
 Binance Vision monthly spot OHLCV uses exchange checksums and millisecond or microsecond epochs. Dukascopy bid OHLCV via dukascopy-node uses local Parquet hashes and source CSV hashes. Excluded off-grid epochs are listed in monthly metadata. See coverage-v05.json for inclusive start date, exclusive end, partitions, rows and absent clock minutes including closures. Rerun history.py for a session-aware report. The original tick and hourly audit findings remain relevant.
