@@ -1,0 +1,14 @@
+{
+  "start": "2023-10-01 00:00:00+00:00",
+  "end": "2023-11-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-2023-10.zip",
+    "sha256": "e7c67fa12dd93c7bebd4a5893852b3b1b0ac3faf30ec2a590fa6c942fabf4e4d"
+  },
+  "rows": 44640,
+  "absent_minutes": 0,
+  "gap_count": 0,
+  "longest_gap_min": 0,
+  "bytes": 1304069,
+  "parquet_sha256": "da7ad64f1a2d4fb04d3cd124d9f7113c916eadcc46b36bd147abad8341f658b0"
+}

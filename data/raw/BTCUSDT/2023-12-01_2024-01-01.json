@@ -1,0 +1,14 @@
+{
+  "start": "2023-12-01 00:00:00+00:00",
+  "end": "2024-01-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2023-12.zip",
+    "sha256": "c8b684a66b5ddbb58bf116251359c2dd83a07ce46791f4caa16dd4301eb17636"
+  },
+  "rows": 44640,
+  "absent_minutes": 0,
+  "gap_count": 0,
+  "longest_gap_min": 0,
+  "bytes": 1639559,
+  "parquet_sha256": "0ceb1938e0d7bb419c2dc27b4df4ae0d77790c30e48a49cf52ef68ff00a9e497"
+}

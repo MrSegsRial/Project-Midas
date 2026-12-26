@@ -1,0 +1,15 @@
+{
+  "start": "2021-02-01 00:00:00+00:00",
+  "end": "2021-03-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-2021-02.zip",
+    "sha256": "964070408500f1e189daf68832abc14d53ee03c53e9971d23aef180f5730543e",
+    "excluded_timestamps": []
+  },
+  "rows": 40241,
+  "absent_minutes": 79,
+  "gap_count": 1,
+  "longest_gap_min": 79,
+  "bytes": 1299581,
+  "parquet_sha256": "a967ba4c2864b4887163a66978766a7f5d1fce6e2a843b80e968f46c2bd95de0"
+}

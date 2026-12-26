@@ -1,0 +1,113 @@
+{
+  "config": {
+    "version": "0.3",
+    "name": "awakening",
+    "assets": [
+      "BTCUSDT",
+      "XAUUSD"
+    ],
+    "start": "2024-01-01",
+    "trial": [
+      "2024-08-01",
+      "2024-09-01"
+    ],
+    "boundaries": [
+      "2025-01-01",
+      "2025-04-01",
+      "2025-07-01",
+      "2025-10-01",
+      "2026-01-01"
+    ],
+    "base": 15,
+    "frames": [
+      15,
+      60,
+      240
+    ],
+    "horizon": 4,
+    "delay": 1,
+    "seq": 8,
+    "batch": 64,
+    "seed": 42,
+    "width": 16,
+    "compare_width": 32,
+    "epochs": 1,
+    "patience": 2,
+    "lr": 0.001,
+    "weight_decay": 0.001,
+    "rounds": 6,
+    "depth": 3,
+    "tree_lr": 0.06,
+    "stack_C": 1.0,
+    "confidence": 0.55,
+    "costs_bps": {
+      "BTCUSDT": {
+        "fees": 20,
+        "spread": 1,
+        "slippage": 1,
+        "financing": 0.0
+      },
+      "XAUUSD": {
+        "fees": 0,
+        "spread": 3,
+        "slippage": 2
+      }
+    },
+    "asset": "BTCUSDT",
+    "mode": "combined",
+    "fold": 0,
+    "layers": 2,
+    "heads": 4,
+    "dropout": 0.12,
+    "optimizer": "AdamW",
+    "decay": 0.96,
+    "clip": 1.0,
+    "amp": true,
+    "daily_finance_bps": 0,
+    "objectives": [
+      "return",
+      "magnitude",
+      "volatility"
+    ],
+    "sizes": {
+      "baseline": [
+        60,
+        16,
+        16
+      ],
+      "small": [
+        100,
+        48,
+        120
+      ],
+      "medium": [
+        200,
+        168,
+        244
+      ],
+      "large": [
+        333,
+        380,
+        552
+      ],
+      "10M": [
+        333,
+        880,
+        784
+      ],
+      "20M": [
+        333,
+        1260,
+        1112
+      ]
+    },
+    "ORACLE": 16,
+    "PROPHET": 16
+  },
+  "device": "cpu",
+  "stage": 0,
+  "history": null,
+  "half_life": 0.0,
+  "data": "8d8ae1d655329d05ed71c40199d8c0045d8f7033aa21a9fdee1517f6e818c511",
+  "schema": "c083618a0c2c5fb8a2aea9cfe3dd8c22c5ba72b0ded02d8eb149e6df05df768e"
+}

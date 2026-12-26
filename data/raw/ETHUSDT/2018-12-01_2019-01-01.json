@@ -1,0 +1,15 @@
+{
+  "start": "2018-12-01 00:00:00+00:00",
+  "end": "2019-01-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-2018-12.zip",
+    "sha256": "e3a5735d413f21fe5ac1276a1f841f3cacd6357e224146686e22ecc0c72f317e",
+    "excluded_timestamps": []
+  },
+  "rows": 44640,
+  "absent_minutes": 0,
+  "gap_count": 0,
+  "longest_gap_min": 0,
+  "bytes": 1166211,
+  "parquet_sha256": "286b502886143d1d7e1846b9c62eba03f59fcd8ecf0a8175790b96e822752bc9"
+}

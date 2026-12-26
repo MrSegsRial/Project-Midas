@@ -1,0 +1,14 @@
+{
+  "start": "2018-10-01 00:00:00+00:00",
+  "end": "2018-11-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2018-10.zip",
+    "sha256": "566429da1b107e73e18af6c865bf23c8ae9dd049d24be36b45da3d36874366e0"
+  },
+  "rows": 44430,
+  "absent_minutes": 210,
+  "gap_count": 1,
+  "longest_gap_min": 210,
+  "bytes": 1404508,
+  "parquet_sha256": "fe634705bfa38e799083930c029fb6518b0120b3cf4c3509e55d0b781cb85a92"
+}

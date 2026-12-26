@@ -1,0 +1,742 @@
+{
+  "schema": "sentinel/1",
+  "asset": "XAUUSD",
+  "source": "ec651f6067bca85b2dbc222714bd319f5bc44852beb20997dd84c0cf33533362",
+  "economic_sha256": "ab04ba9652fc6edf31f7ebc9db9b129af83bb06d45dac252f34952cfb5848198",
+  "reaction_sha256": "4123b441fc09249bb8976891574258b3340f70644dfe41f846fee4a9604d062b",
+  "base_minutes": 15,
+  "delay": 1,
+  "reserve_from": "2026-01-01",
+  "rows": 47269,
+  "modes": {
+    "technical": [
+      "hour_sin",
+      "hour_cos",
+      "session_ny",
+      "session_london",
+      "session_tokyo",
+      "t15_ret",
+      "t15_range",
+      "t15_body",
+      "t15_atr14",
+      "t15_rsi14",
+      "t15_macd",
+      "t15_macd_hist",
+      "t15_ema9",
+      "t15_ema20",
+      "t15_ema50",
+      "t15_ema200",
+      "t15_vol5",
+      "t15_vol20",
+      "t15_vol50",
+      "t15_bb_z",
+      "t15_sma20",
+      "t15_roc10",
+      "t15_stoch_rsi",
+      "t15_adx14",
+      "t15_bb_width",
+      "t15_vol_ratio",
+      "t15_upper_wick",
+      "t15_lower_wick",
+      "t15_support_dist",
+      "t15_resistance_dist",
+      "t15_break_up",
+      "t15_break_down",
+      "t15_false_up",
+      "t15_false_down",
+      "t15_trend",
+      "t15_consolidation",
+      "t15_swing_high",
+      "t15_higher_high",
+      "t15_lower_high",
+      "t15_swing_low",
+      "t15_higher_low",
+      "t15_lower_low",
+      "t60_ret",
+      "t60_range",
+      "t60_body",
+      "t60_atr14",
+      "t60_rsi14",
+      "t60_macd",
+      "t60_macd_hist",
+      "t60_ema9",
+      "t60_ema20",
+      "t60_ema50",
+      "t60_ema200",
+      "t60_vol5",
+      "t60_vol20",
+      "t60_vol50",
+      "t60_bb_z",
+      "t60_sma20",
+      "t60_roc10",
+      "t60_stoch_rsi",
+      "t60_adx14",
+      "t60_bb_width",
+      "t60_vol_ratio",
+      "t60_upper_wick",
+      "t60_lower_wick",
+      "t60_support_dist",
+      "t60_resistance_dist",
+      "t60_break_up",
+      "t60_break_down",
+      "t60_false_up",
+      "t60_false_down",
+      "t60_trend",
+      "t60_consolidation",
+      "t60_swing_high",
+      "t60_higher_high",
+      "t60_lower_high",
+      "t60_swing_low",
+      "t60_higher_low",
+      "t60_lower_low",
+      "t240_ret",
+      "t240_range",
+      "t240_body",
+      "t240_atr14",
+      "t240_rsi14",
+      "t240_macd",
+      "t240_macd_hist",
+      "t240_ema9",
+      "t240_ema20",
+      "t240_ema50",
+      "t240_ema200",
+      "t240_vol5",
+      "t240_vol20",
+      "t240_vol50",
+      "t240_bb_z",
+      "t240_sma20",
+      "t240_roc10",
+      "t240_stoch_rsi",
+      "t240_adx14",
+      "t240_bb_width",
+      "t240_vol_ratio",
+      "t240_upper_wick",
+      "t240_lower_wick",
+      "t240_support_dist",
+      "t240_resistance_dist",
+      "t240_break_up",
+      "t240_break_down",
+      "t240_false_up",
+      "t240_false_down",
+      "t240_trend",
+      "t240_consolidation",
+      "t240_swing_high",
+      "t240_higher_high",
+      "t240_lower_high",
+      "t240_swing_low",
+      "t240_higher_low",
+      "t240_lower_low"
+    ],
+    "sentinel": [
+      "s_until_min",
+      "s_since_min",
+      "s_high_24h",
+      "s_density_7d",
+      "s_surprise",
+      "s_abs_surprise",
+      "s_surprise_z",
+      "s_prior_event_rms15",
+      "s_stale_45d",
+      "s_CPI_age_days",
+      "s_CPI_last",
+      "s_CPI_change",
+      "s_CORE_CPI_age_days",
+      "s_CORE_CPI_last",
+      "s_CORE_CPI_change",
+      "s_PCE_age_days",
+      "s_PCE_last",
+      "s_PCE_change",
+      "s_FOMC_age_days",
+      "s_FOMC_last",
+      "s_FOMC_change",
+      "s_policy_direction",
+      "s_DGS2_bp",
+      "s_DGS10_bp",
+      "s_until_min_missing",
+      "s_since_min_missing",
+      "s_high_24h_missing",
+      "s_density_7d_missing",
+      "s_surprise_missing",
+      "s_abs_surprise_missing",
+      "s_surprise_z_missing",
+      "s_prior_event_rms15_missing",
+      "s_stale_45d_missing",
+      "s_CPI_age_days_missing",
+      "s_CPI_last_missing",
+      "s_CPI_change_missing",
+      "s_CORE_CPI_age_days_missing",
+      "s_CORE_CPI_last_missing",
+      "s_CORE_CPI_change_missing",
+      "s_PCE_age_days_missing",
+      "s_PCE_last_missing",
+      "s_PCE_change_missing",
+      "s_FOMC_age_days_missing",
+      "s_FOMC_last_missing",
+      "s_FOMC_change_missing",
+      "s_policy_direction_missing",
+      "s_DGS2_bp_missing",
+      "s_DGS10_bp_missing"
+    ],
+    "combined": [
+      "hour_sin",
+      "hour_cos",
+      "session_ny",
+      "session_london",
+      "session_tokyo",
+      "t15_ret",
+      "t15_range",
+      "t15_body",
+      "t15_atr14",
+      "t15_rsi14",
+      "t15_macd",
+      "t15_macd_hist",
+      "t15_ema9",
+      "t15_ema20",
+      "t15_ema50",
+      "t15_ema200",
+      "t15_vol5",
+      "t15_vol20",
+      "t15_vol50",
+      "t15_bb_z",
+      "t15_sma20",
+      "t15_roc10",
+      "t15_stoch_rsi",
+      "t15_adx14",
+      "t15_bb_width",
+      "t15_vol_ratio",
+      "t15_upper_wick",
+      "t15_lower_wick",
+      "t15_support_dist",
+      "t15_resistance_dist",
+      "t15_break_up",
+      "t15_break_down",
+      "t15_false_up",
+      "t15_false_down",
+      "t15_trend",
+      "t15_consolidation",
+      "t15_swing_high",
+      "t15_higher_high",
+      "t15_lower_high",
+      "t15_swing_low",
+      "t15_higher_low",
+      "t15_lower_low",
+      "t60_ret",
+      "t60_range",
+      "t60_body",
+      "t60_atr14",
+      "t60_rsi14",
+      "t60_macd",
+      "t60_macd_hist",
+      "t60_ema9",
+      "t60_ema20",
+      "t60_ema50",
+      "t60_ema200",
+      "t60_vol5",
+      "t60_vol20",
+      "t60_vol50",
+      "t60_bb_z",
+      "t60_sma20",
+      "t60_roc10",
+      "t60_stoch_rsi",
+      "t60_adx14",
+      "t60_bb_width",
+      "t60_vol_ratio",
+      "t60_upper_wick",
+      "t60_lower_wick",
+      "t60_support_dist",
+      "t60_resistance_dist",
+      "t60_break_up",
+      "t60_break_down",
+      "t60_false_up",
+      "t60_false_down",
+      "t60_trend",
+      "t60_consolidation",
+      "t60_swing_high",
+      "t60_higher_high",
+      "t60_lower_high",
+      "t60_swing_low",
+      "t60_higher_low",
+      "t60_lower_low",
+      "t240_ret",
+      "t240_range",
+      "t240_body",
+      "t240_atr14",
+      "t240_rsi14",
+      "t240_macd",
+      "t240_macd_hist",
+      "t240_ema9",
+      "t240_ema20",
+      "t240_ema50",
+      "t240_ema200",
+      "t240_vol5",
+      "t240_vol20",
+      "t240_vol50",
+      "t240_bb_z",
+      "t240_sma20",
+      "t240_roc10",
+      "t240_stoch_rsi",
+      "t240_adx14",
+      "t240_bb_width",
+      "t240_vol_ratio",
+      "t240_upper_wick",
+      "t240_lower_wick",
+      "t240_support_dist",
+      "t240_resistance_dist",
+      "t240_break_up",
+      "t240_break_down",
+      "t240_false_up",
+      "t240_false_down",
+      "t240_trend",
+      "t240_consolidation",
+      "t240_swing_high",
+      "t240_higher_high",
+      "t240_lower_high",
+      "t240_swing_low",
+      "t240_higher_low",
+      "t240_lower_low",
+      "s_until_min",
+      "s_since_min",
+      "s_high_24h",
+      "s_density_7d",
+      "s_surprise",
+      "s_abs_surprise",
+      "s_surprise_z",
+      "s_prior_event_rms15",
+      "s_stale_45d",
+      "s_CPI_age_days",
+      "s_CPI_last",
+      "s_CPI_change",
+      "s_CORE_CPI_age_days",
+      "s_CORE_CPI_last",
+      "s_CORE_CPI_change",
+      "s_PCE_age_days",
+      "s_PCE_last",
+      "s_PCE_change",
+      "s_FOMC_age_days",
+      "s_FOMC_last",
+      "s_FOMC_change",
+      "s_policy_direction",
+      "s_DGS2_bp",
+      "s_DGS10_bp",
+      "s_until_min_missing",
+      "s_since_min_missing",
+      "s_high_24h_missing",
+      "s_density_7d_missing",
+      "s_surprise_missing",
+      "s_abs_surprise_missing",
+      "s_surprise_z_missing",
+      "s_prior_event_rms15_missing",
+      "s_stale_45d_missing",
+      "s_CPI_age_days_missing",
+      "s_CPI_last_missing",
+      "s_CPI_change_missing",
+      "s_CORE_CPI_age_days_missing",
+      "s_CORE_CPI_last_missing",
+      "s_CORE_CPI_change_missing",
+      "s_PCE_age_days_missing",
+      "s_PCE_last_missing",
+      "s_PCE_change_missing",
+      "s_FOMC_age_days_missing",
+      "s_FOMC_last_missing",
+      "s_FOMC_change_missing",
+      "s_policy_direction_missing",
+      "s_DGS2_bp_missing",
+      "s_DGS10_bp_missing"
+    ]
+  },
+  "folds": {
+    "1": [
+      {
+        "start": "2025-01-01",
+        "end": "2025-04-01",
+        "fit": {
+          "first": 3724,
+          "last": 17747,
+          "count": 8936
+        },
+        "stop": {
+          "first": 17781,
+          "last": 19854,
+          "count": 1341
+        },
+        "stack": {
+          "first": 19888,
+          "last": 21764,
+          "count": 1298
+        },
+        "calibrate": {
+          "first": 21794,
+          "last": 23673,
+          "count": 1260
+        },
+        "validate": {
+          "first": 23703,
+          "last": 29434,
+          "count": 3817
+        }
+      },
+      {
+        "start": "2025-04-01",
+        "end": "2025-07-01",
+        "fit": {
+          "first": 3724,
+          "last": 23673,
+          "count": 12835
+        },
+        "stop": {
+          "first": 23703,
+          "last": 25682,
+          "count": 1375
+        },
+        "stack": {
+          "first": 25711,
+          "last": 27506,
+          "count": 1214
+        },
+        "calibrate": {
+          "first": 27536,
+          "last": 29434,
+          "count": 1228
+        },
+        "validate": {
+          "first": 29468,
+          "last": 35291,
+          "count": 3706
+        }
+      },
+      {
+        "start": "2025-07-01",
+        "end": "2025-10-01",
+        "fit": {
+          "first": 3724,
+          "last": 29434,
+          "count": 16652
+        },
+        "stop": {
+          "first": 29468,
+          "last": 31358,
+          "count": 1191
+        },
+        "stack": {
+          "first": 31392,
+          "last": 33370,
+          "count": 1287
+        },
+        "calibrate": {
+          "first": 33404,
+          "last": 35291,
+          "count": 1228
+        },
+        "validate": {
+          "first": 35325,
+          "last": 41332,
+          "count": 3866
+        }
+      },
+      {
+        "start": "2025-10-01",
+        "end": "2026-01-01",
+        "fit": {
+          "first": 3724,
+          "last": 35291,
+          "count": 20358
+        },
+        "stop": {
+          "first": 35325,
+          "last": 37390,
+          "count": 1340
+        },
+        "stack": {
+          "first": 37424,
+          "last": 39319,
+          "count": 1239
+        },
+        "calibrate": {
+          "first": 39353,
+          "last": 41332,
+          "count": 1287
+        },
+        "validate": {
+          "first": 41366,
+          "last": 47265,
+          "count": 3894
+        }
+      }
+    ],
+    "4": [
+      {
+        "start": "2025-01-01",
+        "end": "2025-04-01",
+        "fit": {
+          "first": 3724,
+          "last": 17744,
+          "count": 8474
+        },
+        "stop": {
+          "first": 17781,
+          "last": 19851,
+          "count": 1272
+        },
+        "stack": {
+          "first": 19888,
+          "last": 21761,
+          "count": 1235
+        },
+        "calibrate": {
+          "first": 21794,
+          "last": 23670,
+          "count": 1197
+        },
+        "validate": {
+          "first": 23703,
+          "last": 29431,
+          "count": 3622
+        }
+      },
+      {
+        "start": "2025-04-01",
+        "end": "2025-07-01",
+        "fit": {
+          "first": 3724,
+          "last": 23670,
+          "count": 12178
+        },
+        "stop": {
+          "first": 23703,
+          "last": 25679,
+          "count": 1309
+        },
+        "stack": {
+          "first": 25711,
+          "last": 27503,
+          "count": 1151
+        },
+        "calibrate": {
+          "first": 27536,
+          "last": 29431,
+          "count": 1162
+        },
+        "validate": {
+          "first": 29468,
+          "last": 35288,
+          "count": 3513
+        }
+      },
+      {
+        "start": "2025-07-01",
+        "end": "2025-10-01",
+        "fit": {
+          "first": 3724,
+          "last": 29431,
+          "count": 15800
+        },
+        "stop": {
+          "first": 29468,
+          "last": 31355,
+          "count": 1127
+        },
+        "stack": {
+          "first": 31392,
+          "last": 33367,
+          "count": 1221
+        },
+        "calibrate": {
+          "first": 33404,
+          "last": 35288,
+          "count": 1165
+        },
+        "validate": {
+          "first": 35325,
+          "last": 41329,
+          "count": 3668
+        }
+      },
+      {
+        "start": "2025-10-01",
+        "end": "2026-01-01",
+        "fit": {
+          "first": 3724,
+          "last": 35288,
+          "count": 19313
+        },
+        "stop": {
+          "first": 35325,
+          "last": 37387,
+          "count": 1271
+        },
+        "stack": {
+          "first": 37424,
+          "last": 39316,
+          "count": 1176
+        },
+        "calibrate": {
+          "first": 39353,
+          "last": 41329,
+          "count": 1221
+        },
+        "validate": {
+          "first": 41366,
+          "last": 47262,
+          "count": 3696
+        }
+      }
+    ],
+    "16": [
+      {
+        "start": "2025-01-01",
+        "end": "2025-04-01",
+        "fit": {
+          "first": 3767,
+          "last": 17732,
+          "count": 6629
+        },
+        "stop": {
+          "first": 17781,
+          "last": 19839,
+          "count": 996
+        },
+        "stack": {
+          "first": 19888,
+          "last": 21749,
+          "count": 983
+        },
+        "calibrate": {
+          "first": 21794,
+          "last": 23658,
+          "count": 945
+        },
+        "validate": {
+          "first": 23703,
+          "last": 29419,
+          "count": 2844
+        }
+      },
+      {
+        "start": "2025-04-01",
+        "end": "2025-07-01",
+        "fit": {
+          "first": 3767,
+          "last": 23658,
+          "count": 9553
+        },
+        "stop": {
+          "first": 23703,
+          "last": 25667,
+          "count": 1045
+        },
+        "stack": {
+          "first": 25711,
+          "last": 27491,
+          "count": 901
+        },
+        "calibrate": {
+          "first": 27536,
+          "last": 29419,
+          "count": 898
+        },
+        "validate": {
+          "first": 29468,
+          "last": 35276,
+          "count": 2745
+        }
+      },
+      {
+        "start": "2025-07-01",
+        "end": "2025-10-01",
+        "fit": {
+          "first": 3767,
+          "last": 29419,
+          "count": 12397
+        },
+        "stop": {
+          "first": 29468,
+          "last": 31343,
+          "count": 875
+        },
+        "stack": {
+          "first": 31392,
+          "last": 33355,
+          "count": 957
+        },
+        "calibrate": {
+          "first": 33404,
+          "last": 35276,
+          "count": 913
+        },
+        "validate": {
+          "first": 35325,
+          "last": 41317,
+          "count": 2876
+        }
+      },
+      {
+        "start": "2025-10-01",
+        "end": "2026-01-01",
+        "fit": {
+          "first": 3767,
+          "last": 35276,
+          "count": 15142
+        },
+        "stop": {
+          "first": 35325,
+          "last": 37375,
+          "count": 995
+        },
+        "stack": {
+          "first": 37424,
+          "last": 39304,
+          "count": 924
+        },
+        "calibrate": {
+          "first": 39353,
+          "last": 41317,
+          "count": 957
+        },
+        "validate": {
+          "first": 41366,
+          "last": 47250,
+          "count": 2923
+        }
+      }
+    ]
+  },
+  "unsupported": {
+    "96": "No continuous labels across required market hours"
+  },
+  "parameters": [
+    25000,
+    20000000
+  ],
+  "observed": {
+    "s_until_min": 44967,
+    "s_since_min": 47269,
+    "s_high_24h": 47269,
+    "s_density_7d": 47269,
+    "s_surprise": 0,
+    "s_abs_surprise": 0,
+    "s_surprise_z": 0,
+    "s_prior_event_rms15": 44174,
+    "s_stale_45d": 47269,
+    "s_CPI_age_days": 47269,
+    "s_CPI_last": 46994,
+    "s_CPI_change": 46994,
+    "s_CORE_CPI_age_days": 47269,
+    "s_CORE_CPI_last": 46994,
+    "s_CORE_CPI_change": 46994,
+    "s_PCE_age_days": 21617,
+    "s_PCE_last": 21186,
+    "s_PCE_change": 19362,
+    "s_FOMC_age_days": 47269,
+    "s_FOMC_last": 47269,
+    "s_FOMC_change": 47269,
+    "s_policy_direction": 47269,
+    "s_DGS2_bp": 0,
+    "s_DGS10_bp": 0
+  },
+  "files": {
+    "inputs.parquet": "f2acdc9d6421307d685d2c766e70a34d4ca94c904acc174fb69aa174b00375b2",
+    "labels_1.parquet": "c1c4d07b6b5cdb1303af687480d39d4bbd237abb02f5ef084f1aadc3f13b82f2",
+    "labels_4.parquet": "9fb259ec01826c9474858e222bfe9152cdbbd0d250e240dc585d5f08d4adb528",
+    "labels_16.parquet": "adb94561886fa4251eb38dee9f6d8348b22f213e53c404cde05a2aecd380dc7a"
+  }
+}

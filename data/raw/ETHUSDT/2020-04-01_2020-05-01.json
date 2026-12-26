@@ -1,0 +1,15 @@
+{
+  "start": "2020-04-01 00:00:00+00:00",
+  "end": "2020-05-01 00:00:00+00:00",
+  "source": {
+    "url": "https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-2020-04.zip",
+    "sha256": "874ffde63826cca5d991ab7b7a727ae9b4f8fc3696f10b1ddb78c74e56566c85",
+    "excluded_timestamps": []
+  },
+  "rows": 43050,
+  "absent_minutes": 150,
+  "gap_count": 1,
+  "longest_gap_min": 150,
+  "bytes": 1135341,
+  "parquet_sha256": "9c58b1475fa298ad71d7c7193c58c0327b455b483d76f8e8f0bcce7575509a99"
+}
