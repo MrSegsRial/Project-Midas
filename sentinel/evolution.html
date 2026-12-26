@@ -558,6 +558,20 @@
             ["Net long", pct(p.long_net)],
             ["Q10 – Q90", fmt(p.q10, 2) + "% / " + fmt(p.q90, 2) + "%"],
             ["Volatility", fmt(p.PROPHET_volatility, 2) + "%"],
+            [
+              "Adverse / favorable",
+              fmt(p.PROPHET_mae, 2) + "% / " + fmt(p.PROPHET_mfe, 2) + "%",
+            ],
+            [
+              "Higher timeframe",
+              p.context_htf == null
+                ? "Unknown"
+                : p.context_htf > 0
+                  ? "Up"
+                  : p.context_htf < 0
+                    ? "Down"
+                    : "Flat",
+            ],
             ["Disagreement", pct(p.vote_spread)],
             ["Entropy", fmt(p.entropy)],
             ["Macro coverage", pct(p.context_quality)],
@@ -572,6 +586,46 @@
             ["Realized", p.target_end <= time ? pct(p.actual) : "Pending"],
           ],
         );
+    }
+    function curves(training) {
+      return Object.entries(training)
+        .map(([name, details]) => {
+          let rows = details.history || [];
+          if (rows.length < 2) return "";
+          let max = Math.max(
+            ...rows.flatMap((r) => [r.train_loss, r.validation_loss]),
+            0.00001,
+          );
+          let paths = ["train_loss", "validation_loss"].map((k, j) => {
+            let coords = rows
+              .map((r, i) =>
+                [
+                  5 + (390 * i) / (rows.length - 1),
+                  100 - (95 * r[k]) / max,
+                ].join(","),
+              )
+              .join(" ");
+            return (
+              '<polyline fill="none" stroke="' +
+              [green, gold][j] +
+              '" stroke-width="2" points="' +
+              coords +
+              '"/>'
+            );
+          });
+          return (
+            "<div><small>" +
+            esc(name) +
+            " · Training (green) and validation (gold) · 0 to " +
+            fmt(max) +
+            " · " +
+            rows.length +
+            ' epochs</small><br><svg width="100%" style="max-width:520px" viewBox="0 0 400 105">' +
+            paths.join("") +
+            "</svg></div>"
+          );
+        })
+        .join("");
     }
     function render() {
       stop();
@@ -635,6 +689,7 @@
               ];
             }),
           ) +
+          curves(training) +
           "<hr>" +
           table(
             [
@@ -656,6 +711,29 @@
               pct(v.precision.SELL) + " / " + pct(v.recall.SELL),
               fmt(v.log_loss),
               pct(v.simulation.net_return),
+            ]),
+          ) +
+          "<h2>Across development jobs</h2>" +
+          table(
+            [
+              "Job",
+              "Quarter",
+              "Seed",
+              "MIDAS loss",
+              "Balanced",
+              "vs WAIT",
+              "Trades",
+            ],
+            Object.entries(data.jobs).map(([id, j]) => [
+              id,
+              j.config.fold + 1,
+              j.config.seed,
+              fmt(j.metrics.MIDAS?.log_loss),
+              pct(j.metrics.MIDAS?.balanced_accuracy),
+              j.metrics.MIDAS
+                ? pct(j.metrics.MIDAS.accuracy - j.metrics.Wait.accuracy)
+                : "—",
+              j.metrics.MIDAS?.simulation.trades,
             ]),
           ) +
           "<h2>Recent checkpoints</h2>" +
@@ -692,6 +770,10 @@
         d.innerHTML =
           "<section><h2>CHRONOS · Review only</h2><p>Champion " +
           esc(reg.champion || "Unassigned") +
+          " · Policy loss " +
+          fmt(reg.reviews?.[reg.champion]?.validation_loss) +
+          " · Candidate " +
+          fmt(s?.validation_loss) +
           " · Local research storage " +
           fmt(data.storage / 1048576, 1) +
           " MiB</p>" +
@@ -717,16 +799,34 @@
           ) +
           "<hr><h2>Model history</h2>" +
           table(
-            ["Candidate", "Created", "Version", "Policy loss", "Review"],
+            [
+              "Candidate",
+              "Created",
+              "Age (days)",
+              "Version",
+              "Policy loss",
+              "Review",
+            ],
             Object.entries(data.jobs).map(([k, v]) => [
               k,
               v.created,
-              v.config.experiment || k.split("-").at(-1),
+              v.created
+                ? Math.max(
+                    0,
+                    Math.floor((Date.now() - Date.parse(v.created)) / 86400000),
+                  )
+                : "—",
+              reg.reviews?.[k]?.version?.slice(0, 14) || k.split("-").at(-1),
               fmt(reg.reviews?.[k]?.validation_loss),
               reg.reviews?.[k]?.eligible ? "Eligible" : "Unapproved",
             ]),
           ) +
-          "<h2>Replay drift</h2>" +
+          "<h2>Replay drift</h2><p>" +
+          (s
+            ? (s.alert ? "Drift alert" : "Within configured limits") +
+              (s.review_due ? " · Review due" : "")
+            : "No recorded review") +
+          "</p>" +
           table(
             ["Indicator", "Earlier", "Recent", "Delta"],
             Object.entries(s?.drift || {}).map(([k, v]) => [
@@ -781,7 +881,8 @@
           )
           .filter((r) => !cut.value || r.cutoffs?.[cut.value])
           .map(({ regimes, cutoffs, ...r }) => {
-            if (cut.value) return {...r,...cutoffs[cut.value],cutoff:cut.value};
+            if (cut.value)
+              return { ...r, ...cutoffs[cut.value], cutoff: cut.value };
             let g = selectors.regime.value;
             if (!g) return r;
             let z = regimes[g];
@@ -827,7 +928,8 @@
       }
       let cut = document.createElement("select");
       cut.add(new Option("Recorded policy", ""));
-      for(let v of ["0.45","0.55","0.65"]) cut.add(new Option("Fixed " + v,v));
+      for (let v of ["0.45", "0.55", "0.65"])
+        cut.add(new Option("Fixed " + v, v));
       cut.onchange = () => {
         selectors.regime.value = "";
         selectors.regime.disabled = !!cut.value;
